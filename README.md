@@ -48,7 +48,10 @@ ou impedir a criação de contas. Todos eles são feitos no
    - habilite **Google** e confira o *Web client ID* (o mesmo valor de
      `AppConfig.googleClientId`, em `lib/config/app_config.dart`).
 2. **Authentication → Settings → Authorized domains**
-   - adicione o domínio em que o app está publicado, por exemplo
+   - adicione o domínio em que o app está publicado. No deploy atual por
+     GitHub Pages (`.github/workflows/deploy-web.yml`), o domínio é
+     **`wallksss.github.io`**;
+   - se publicar pelo Firebase Hosting, adicione também
      `mathing-of-the-dead.web.app` e `mathing-of-the-dead.firebaseapp.com`;
    - `localhost` já vem autorizado para testes locais.
 3. **Login com Google no Android**
