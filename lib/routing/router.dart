@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -15,26 +16,9 @@ import '../history/history_page.dart';
 import '../ranking/ranking_page.dart';
 import '../settings/settings_page.dart';
 import '../shell/app_shell.dart';
+import 'routes.dart';
 
-abstract final class Routes {
-  static const login = '/login';
-  static const play = '/play';
-  static const ranking = '/ranking';
-  static const history = '/history';
-  static const settings = '/settings';
-
-  static String game(Difficulty level) => '/play/game/${level.name}';
-
-  /// Pages that can be reopened when the app restarts.
-  static bool isRestorable(String? location) {
-    if (location == null) return false;
-    final path = Uri.tryParse(location)?.path ?? '';
-    if ([play, ranking, history, settings].contains(path)) return true;
-    final match = RegExp(r'^/play/game/(\w+)$').firstMatch(path);
-    return match != null &&
-        Difficulty.values.any((d) => d.name == match.group(1));
-  }
-}
+export 'routes.dart';
 
 /// Fade + slide transition used by every page.
 Page<void> _page(GoRouterState state, Widget child) =>
@@ -93,10 +77,18 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) {
       final signedIn = auth.currentUser != null;
       final path = state.uri.path;
-      if (!signedIn) return path == Routes.login ? null : Routes.login;
-      // Signed in: leave the login page / root and go back to where the
+      if (!signedIn) {
+        // Both the sign-in and the registration screens are public.
+        return (path == Routes.login || path == Routes.register)
+            ? null
+            : Routes.login;
+      }
+      // Signed in: leave the auth pages / root and go back to where the
       // player was the last time the app was open.
-      if (path == Routes.login || path == '/' || path.isEmpty) {
+      if (path == Routes.login ||
+          path == Routes.register ||
+          path == '/' ||
+          path.isEmpty) {
         return savedOrHome();
       }
       return null;
@@ -106,6 +98,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: Routes.login,
         pageBuilder: (context, state) => _page(state, const LoginPage()),
+      ),
+      GoRoute(
+        path: Routes.register,
+        pageBuilder: (context, state) => _page(state, const RegisterScreen()),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => AppShell(navigationShell: shell),

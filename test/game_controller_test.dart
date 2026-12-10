@@ -133,6 +133,26 @@ void main() {
     expect(plain(s()), '(-(2)!)!s!=6*8*1');
   });
 
+  test('the four digits keep the given order and can never be removed', () {
+    startWith('8131', Difficulty.easy);
+    final digits = s().tokens.whereType<DigitToken>().toList();
+    // Tapping a digit on the plate must not remove it.
+    c().removeToken(digits.first.id);
+    expect(
+      s().tokens.whereType<DigitToken>().map((d) => d.value).join(),
+      '8131',
+    );
+    // Backspace/Delete only move past digits, they never delete them.
+    c().setCursor(1);
+    c().backspace();
+    c().deleteForward();
+    expect(
+      s().tokens.whereType<DigitToken>().map((d) => d.value).join(),
+      '8131',
+    );
+    expect(s().tokens.whereType<DigitToken>().length, 4);
+  });
+
   test('nested |x|, ⌊x⌋ and ⌈x⌉ can be typed', () {
     startWith('2681', Difficulty.easy);
     for (final ch in '|-[{2}]|=6-8+1*'.split('')) {

@@ -34,6 +34,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get languageName => 'English';
 
   @override
+  String get createAccount => 'Create account';
+
+  @override
   String get firebaseMissingTitle => 'Firebase is not configured';
 
   @override
@@ -200,7 +203,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get zenMode => 'Zen mode: the zombie waits for you';
 
   @override
-  String get fire => 'Fire!';
+  String get fire => 'Verify (Enter)';
 
   @override
   String get clear => 'Clear';
@@ -221,7 +224,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get soundOff => 'Turn sound off';
 
   @override
-  String get aimHint => 'Tap a gap to aim · tap an operator to load it';
+  String get aimHint =>
+      'Tap a gap to aim · tap an operator to load it · tap an operator on the plate to remove it';
+
+  @override
+  String get verifyTooltip =>
+      'Check whether both sides are equal and fire at the zombie (Enter)';
 
   @override
   String get latexPreview => 'LaTeX preview';

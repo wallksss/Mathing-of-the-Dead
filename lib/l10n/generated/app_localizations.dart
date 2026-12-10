@@ -142,6 +142,12 @@ abstract class AppLocalizations {
   /// **'English'**
   String get languageName;
 
+  /// No description provided for @createAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccount;
+
   /// No description provided for @firebaseMissingTitle.
   ///
   /// In en, this message translates to:
@@ -403,7 +409,7 @@ abstract class AppLocalizations {
   /// No description provided for @fire.
   ///
   /// In en, this message translates to:
-  /// **'Fire!'**
+  /// **'Verify (Enter)'**
   String get fire;
 
   /// No description provided for @clear.
@@ -445,8 +451,14 @@ abstract class AppLocalizations {
   /// No description provided for @aimHint.
   ///
   /// In en, this message translates to:
-  /// **'Tap a gap to aim · tap an operator to load it'**
+  /// **'Tap a gap to aim · tap an operator to load it · tap an operator on the plate to remove it'**
   String get aimHint;
+
+  /// No description provided for @verifyTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Check whether both sides are equal and fire at the zombie (Enter)'**
+  String get verifyTooltip;
 
   /// No description provided for @latexPreview.
   ///
