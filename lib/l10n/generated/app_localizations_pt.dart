@@ -34,6 +34,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get languageName => 'Português';
 
   @override
+  String get createAccount => 'Criar conta';
+
+  @override
   String get firebaseMissingTitle => 'O Firebase não está configurado';
 
   @override
@@ -199,7 +202,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get zenMode => 'Modo zen: o zumbi espera por você';
 
   @override
-  String get fire => 'Atirar!';
+  String get fire => 'Verificar (Enter)';
 
   @override
   String get clear => 'Limpar';
@@ -221,7 +224,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get aimHint =>
-      'Toque em um espaço para mirar · toque em um operador para carregá-lo';
+      'Toque em um espaço para mirar · toque em um operador para carregá-lo · toque em um operador da placa para removê-lo';
+
+  @override
+  String get verifyTooltip =>
+      'Confere se os dois lados são iguais e atira no zumbi (Enter)';
 
   @override
   String get latexPreview => 'Visualização em LaTeX';

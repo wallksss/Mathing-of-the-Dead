@@ -34,6 +34,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get languageName => 'Español';
 
   @override
+  String get createAccount => 'Crear cuenta';
+
+  @override
   String get firebaseMissingTitle => 'Firebase no está configurado';
 
   @override
@@ -200,7 +203,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get zenMode => 'Modo zen: el zombi te espera';
 
   @override
-  String get fire => '¡Fuego!';
+  String get fire => 'Verificar (Enter)';
 
   @override
   String get clear => 'Limpiar';
@@ -222,7 +225,11 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aimHint =>
-      'Toca un hueco para apuntar · toca un operador para cargarlo';
+      'Toca un hueco para apuntar · toca un operador para cargarlo · toca un operador de la matrícula para quitarlo';
+
+  @override
+  String get verifyTooltip =>
+      'Comprueba si los dos lados son iguales y dispara al zombi (Enter)';
 
   @override
   String get latexPreview => 'Vista previa en LaTeX';

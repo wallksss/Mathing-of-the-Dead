@@ -26,7 +26,7 @@ Prof. Walter Carnielli (os direitos do jogo original são dele).
 | Módulo, base (piso), teto | `\|x\|`, `⌊x⌋`, `⌈x⌉` (abre/fecha sozinho) | `\|`, `[ ]`, `{ }` |
 | Passar por um dígito | — | digitar o próprio dígito |
 | Remover operador | tocar no operador da placa | `Backspace` / `Delete` |
-| Atirar (verificar) | **Atirar!** | `Enter` |
+| Atirar (verificar) | **Verificar** | `Enter` |
 | Limpar | **Limpar** | `Esc` |
 
 - O `=` já começa na placa, porque sempre é necessário. Ele pode ser movido,
@@ -34,6 +34,38 @@ Prof. Walter Carnielli (os direitos do jogo original são dele).
 - Os dígitos nunca são concatenados: `1 2` não é doze. Dois números seguidos
   sem operação dão erro.
 - Depois de atirar, os operadores voltam voando para o cinto de munição.
+
+## Configuração do Firebase (obrigatória para a entrega)
+
+O jogo guarda o progresso e o ranking no Firebase. Sem os ajustes abaixo o
+login pode falhar com *"This domain is not authorized for OAuth operations"*
+ou impedir a criação de contas. Todos eles são feitos no
+[console do Firebase](https://console.firebase.google.com/), no projeto
+`mathing-of-the-dead`:
+
+1. **Authentication → Sign-in method**
+   - habilite **E-mail/senha** (permite entrar *e* criar conta);
+   - habilite **Google** e confira o *Web client ID* (o mesmo valor de
+     `AppConfig.googleClientId`, em `lib/config/app_config.dart`).
+2. **Authentication → Settings → Authorized domains**
+   - adicione o domínio em que o app está publicado, por exemplo
+     `mathing-of-the-dead.web.app` e `mathing-of-the-dead.firebaseapp.com`;
+   - `localhost` já vem autorizado para testes locais.
+3. **Login com Google no Android**
+   - cadastre as impressões SHA-1/SHA-256 do keystore em
+     *Project settings → Your apps → Android*;
+   - confirme que `android/app/google-services.json` corresponde ao projeto.
+4. **Publicação**
+   ```bash
+   flutter build web
+   firebase deploy --only hosting,firestore:rules
+   ```
+
+Não há aprovação de "owner": o perfil do jogador é criado automaticamente no
+primeiro login (`users/{uid}` no Firestore) e cada conta só escreve nos
+próprios dados. A tela de login tem dois caminhos explícitos: **entrar** com
+e-mail/senha ou Google e **criar conta** (botão "Criar conta" e o link
+"Registrar" da própria tela do FirebaseUI).
 
 ## Níveis
 

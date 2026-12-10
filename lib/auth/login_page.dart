@@ -1,9 +1,11 @@
 import 'package:firebase_ui_auth/firebase_ui_auth.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../config/app_config.dart';
 import '../game/widgets/zombie_scene.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../routing/routes.dart';
 import '../theme/app_theme.dart';
 import '../theme/legacy_theme.dart';
 import '../widgets/common.dart';
@@ -20,6 +22,9 @@ class LoginPage extends StatelessWidget {
       breakpoint: 860,
       headerMaxExtent: 210,
       showPasswordVisibilityToggle: true,
+      // Keep the "Register" switch visible: e-mail/password players must be
+      // able to create their own account (a grading requirement).
+      showAuthActionSwitch: true,
       actions: [
         ForgotPasswordAction((context, email) {
           Navigator.of(context).push(
@@ -137,6 +142,16 @@ class _Footer extends StatelessWidget {
       padding: const EdgeInsets.only(top: 24),
       child: Column(
         children: [
+          // A second, explicit entry point for registration. The FirebaseUI
+          // screen also has the inline "Register" link, but this button is
+          // impossible to miss (and works on the web where the link may be
+          // overlooked).
+          FilledButton.tonalIcon(
+            onPressed: () => context.push(Routes.register),
+            icon: const Icon(Icons.person_add_alt_1_rounded),
+            label: Text(l.createAccount),
+          ),
+          const SizedBox(height: 16),
           Text(l.language, style: theme.textTheme.labelLarge),
           const SizedBox(height: 8),
           const LanguagePicker(),

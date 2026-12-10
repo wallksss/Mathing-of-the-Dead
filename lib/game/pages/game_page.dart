@@ -257,6 +257,9 @@ class _GameViewState extends ConsumerState<_GameView> {
           () => sound.play(Sfx.chime),
         );
         setState(() => _deathSerial++);
+        // Immediate confirmation (the dialog takes a moment to let the zombie
+        // fall, so the player never misses that the answer was right).
+        _showBanner(l.youGotIt, good: true);
         // A clear, unmissable confirmation: let the zombie fall, then show
         // the solved equation until the player asks for the next zombie.
         setState(() => _dialogOpen = true);
@@ -872,14 +875,17 @@ class _Controls extends StatelessWidget {
                 icon: const Icon(Icons.skip_next_rounded),
                 label: Text(l.skip),
               ),
-              FilledButton.icon(
-                onPressed: blocked ? null : onFire,
-                style: FilledButton.styleFrom(
-                  backgroundColor: scheme.error,
-                  foregroundColor: scheme.onError,
+              Tooltip(
+                message: l.verifyTooltip,
+                child: FilledButton.icon(
+                  onPressed: blocked ? null : onFire,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: scheme.error,
+                    foregroundColor: scheme.onError,
+                  ),
+                  icon: const Icon(Icons.gps_fixed_rounded),
+                  label: Text(l.fire),
                 ),
-                icon: const Icon(Icons.gps_fixed_rounded),
-                label: Text('${l.fire} (Enter)'),
               ),
             ],
           ),
