@@ -78,7 +78,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get helpBuildBody =>
-      'Tap a gap between the digits to aim (the glowing cursor), then tap the operators on the ammo belt. Tap an operator on the plate to remove it. Digits can never be joined: 1 2 is not twelve. Precedence: × and ÷ come before + and −; √ and ∛ apply only to the number right after them and ! only to what comes before it (√9! = (√9)! = 6). Use parentheses to change it. The ! of a non-integer uses its integer part: (√8)! = 2! = 2.';
+      'Drag operators from the ammo belt into the spaces between digits (or before/after them), or tap a space to aim (the glowing cursor) and tap an operator button. Drag an operator on the plate to move it to another space or drag it off the plate (or tap it) to remove it — you can also type directly on your keyboard. Digits can never be joined: 1 2 is not twelve. Precedence: × and ÷ come before + and −; √ and ∛ apply only to the number right after them and ! only to what comes before it (√9! = (√9)! = 6). Use parentheses to change it. The ! of a non-integer uses its integer part: (√8)! = 2! = 2.';
 
   @override
   String get helpKeyboardTitle => 'Keyboard (typing of the dead!)';
@@ -571,4 +571,78 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get anonymousSurvivor => 'Anonymous survivor';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signInSubtitle => 'Sign in or create an account with your e-mail.';
+
+  @override
+  String get emailLabel => 'E-mail';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get confirmPasswordLabel => 'Confirm password';
+
+  @override
+  String get signInWithGoogle => 'Continue with Google';
+
+  @override
+  String get continueAsGuest => 'Play without signing in';
+
+  @override
+  String get forgotPassword => 'Forgot password?';
+
+  @override
+  String get resetPasswordSent => 'Password reset e-mail sent.';
+
+  @override
+  String get authInvalidEmail => 'Enter a valid e-mail address.';
+
+  @override
+  String get authWeakPassword => 'Password must be at least 6 characters.';
+
+  @override
+  String get authPasswordsMismatch => 'Passwords do not match.';
+
+  @override
+  String authErrorGeneric(String error) {
+    return 'Authentication failed: $error';
+  }
+
+  @override
+  String get orDivider => 'or';
+
+  @override
+  String get accountTooltip => 'Account';
+
+  @override
+  String get guestModeTitle => 'Guest mode';
+
+  @override
+  String get guestModeDesc =>
+      'Your progress is saved on this device. Sign in to sync with the cloud and join the ranking.';
+
+  @override
+  String get guestRankingNotice =>
+      'Sign in to view the global ranking and save your score in the cloud.';
+
+  @override
+  String get guestHistoryNotice =>
+      'Showing plates solved on this device. Sign in to save in the cloud.';
+
+  @override
+  String get signInToSync => 'Sign in / Create account';
+
+  @override
+  String get dragHint =>
+      'Drag operators into the spaces between digits, or tap a space and pick one.';
+
+  @override
+  String selectedLanguage(String name) {
+    return 'Language: $name';
+  }
 }

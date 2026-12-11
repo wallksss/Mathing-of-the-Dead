@@ -78,7 +78,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get helpBuildBody =>
-      'Toque em um espaço entre os dígitos para mirar (o cursor brilhante) e depois toque nos operadores do cinto de munição. Toque em um operador da placa para removê-lo. Dígitos nunca podem ser juntados: 1 2 não é doze. Precedência: × e ÷ vêm antes de + e −; √ e ∛ valem só para o número logo à frente e ! só para o que vem antes (√9! = (√9)! = 6). Use parênteses para mudar. O ! de um número não inteiro usa a parte inteira: (√8)! = 2! = 2.';
+      'Arraste operadores do cinto de munição para os espaços entre os dígitos (ou antes/depois deles), ou toque em um espaço para mirar (o cursor brilhante) e toque no botão do operador. Arraste um operador da placa para movê-lo para outro espaço ou arraste-o para fora da placa (ou toque nele) para removê-lo — você também pode digitar diretamente no teclado. Dígitos nunca podem ser juntados: 1 2 não é doze. Precedência: × e ÷ vêm antes de + e −; √ e ∛ valem só para o número logo à frente e ! só para o que vem antes (√9! = (√9)! = 6). Use parênteses para mudar. O ! de um número não inteiro usa a parte inteira: (√8)! = 2! = 2.';
 
   @override
   String get helpKeyboardTitle => 'Teclado (typing of the dead!)';
@@ -573,4 +573,78 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get anonymousSurvivor => 'Sobrevivente anônimo';
+
+  @override
+  String get signIn => 'Entrar';
+
+  @override
+  String get signInSubtitle => 'Entre ou crie uma conta com seu e-mail.';
+
+  @override
+  String get emailLabel => 'E-mail';
+
+  @override
+  String get passwordLabel => 'Senha';
+
+  @override
+  String get confirmPasswordLabel => 'Confirmar senha';
+
+  @override
+  String get signInWithGoogle => 'Continuar com o Google';
+
+  @override
+  String get continueAsGuest => 'Jogar sem login';
+
+  @override
+  String get forgotPassword => 'Esqueci a senha';
+
+  @override
+  String get resetPasswordSent => 'E-mail de redefinição enviado.';
+
+  @override
+  String get authInvalidEmail => 'Digite um e-mail válido.';
+
+  @override
+  String get authWeakPassword => 'A senha deve ter pelo menos 6 caracteres.';
+
+  @override
+  String get authPasswordsMismatch => 'As senhas não coincidem.';
+
+  @override
+  String authErrorGeneric(String error) {
+    return 'Falha na autenticação: $error';
+  }
+
+  @override
+  String get orDivider => 'ou';
+
+  @override
+  String get accountTooltip => 'Conta';
+
+  @override
+  String get guestModeTitle => 'Modo convidado';
+
+  @override
+  String get guestModeDesc =>
+      'Seu progresso é salvo neste dispositivo. Entre para sincronizar na nuvem e participar do ranking.';
+
+  @override
+  String get guestRankingNotice =>
+      'Entre para ver o ranking global e salvar sua pontuação na nuvem.';
+
+  @override
+  String get guestHistoryNotice =>
+      'Exibindo placas resolvidas neste dispositivo. Entre para salvar na nuvem.';
+
+  @override
+  String get signInToSync => 'Entrar / Criar conta';
+
+  @override
+  String get dragHint =>
+      'Arraste operadores para os espaços entre os dígitos, ou toque em um espaço e escolha.';
+
+  @override
+  String selectedLanguage(String name) {
+    return 'Idioma: $name';
+  }
 }

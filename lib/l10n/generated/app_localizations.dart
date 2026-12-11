@@ -223,7 +223,7 @@ abstract class AppLocalizations {
   /// No description provided for @helpBuildBody.
   ///
   /// In en, this message translates to:
-  /// **'Tap a gap between the digits to aim (the glowing cursor), then tap the operators on the ammo belt. Tap an operator on the plate to remove it. Digits can never be joined: 1 2 is not twelve. Precedence: × and ÷ come before + and −; √ and ∛ apply only to the number right after them and ! only to what comes before it (√9! = (√9)! = 6). Use parentheses to change it. The ! of a non-integer uses its integer part: (√8)! = 2! = 2.'**
+  /// **'Drag operators from the ammo belt into the spaces between digits (or before/after them), or tap a space to aim (the glowing cursor) and tap an operator button. Drag an operator on the plate to move it to another space or drag it off the plate (or tap it) to remove it — you can also type directly on your keyboard. Digits can never be joined: 1 2 is not twelve. Precedence: × and ÷ come before + and −; √ and ∛ apply only to the number right after them and ! only to what comes before it (√9! = (√9)! = 6). Use parentheses to change it. The ! of a non-integer uses its integer part: (√8)! = 2! = 2.'**
   String get helpBuildBody;
 
   /// No description provided for @helpKeyboardTitle.
@@ -1065,6 +1065,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Anonymous survivor'**
   String get anonymousSurvivor;
+
+  /// No description provided for @signIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// No description provided for @signInSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in or create an account with your e-mail.'**
+  String get signInSubtitle;
+
+  /// No description provided for @emailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'E-mail'**
+  String get emailLabel;
+
+  /// No description provided for @passwordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// No description provided for @confirmPasswordLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get confirmPasswordLabel;
+
+  /// No description provided for @signInWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get signInWithGoogle;
+
+  /// No description provided for @continueAsGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Play without signing in'**
+  String get continueAsGuest;
+
+  /// No description provided for @forgotPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get forgotPassword;
+
+  /// No description provided for @resetPasswordSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Password reset e-mail sent.'**
+  String get resetPasswordSent;
+
+  /// No description provided for @authInvalidEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid e-mail address.'**
+  String get authInvalidEmail;
+
+  /// No description provided for @authWeakPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 6 characters.'**
+  String get authWeakPassword;
+
+  /// No description provided for @authPasswordsMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Passwords do not match.'**
+  String get authPasswordsMismatch;
+
+  /// No description provided for @authErrorGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication failed: {error}'**
+  String authErrorGeneric(String error);
+
+  /// No description provided for @orDivider.
+  ///
+  /// In en, this message translates to:
+  /// **'or'**
+  String get orDivider;
+
+  /// No description provided for @accountTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountTooltip;
+
+  /// No description provided for @guestModeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Guest mode'**
+  String get guestModeTitle;
+
+  /// No description provided for @guestModeDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your progress is saved on this device. Sign in to sync with the cloud and join the ranking.'**
+  String get guestModeDesc;
+
+  /// No description provided for @guestRankingNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to view the global ranking and save your score in the cloud.'**
+  String get guestRankingNotice;
+
+  /// No description provided for @guestHistoryNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing plates solved on this device. Sign in to save in the cloud.'**
+  String get guestHistoryNotice;
+
+  /// No description provided for @signInToSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in / Create account'**
+  String get signInToSync;
+
+  /// No description provided for @dragHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag operators into the spaces between digits, or tap a space and pick one.'**
+  String get dragHint;
+
+  /// No description provided for @selectedLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Language: {name}'**
+  String selectedLanguage(String name);
 }
 
 class _AppLocalizationsDelegate
