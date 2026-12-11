@@ -7,6 +7,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../audio/sound_service.dart';
+import '../../auth/account_button.dart';
+import '../../data/local_guest_store.dart';
 import '../../data/user_repository.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../../routing/router.dart';
@@ -47,13 +49,19 @@ class _GamePageState extends ConsumerState<GamePage> {
 
   Future<Set<String>> _load() async {
     final user = ref.read(currentUserProvider);
-    if (user == null) throw StateError('Not signed in');
-    final solved = await ref
-        .read(userRepositoryProvider)
-        .solvedPlates(user.uid, widget.level);
+    final Set<String> solved;
+    if (user != null) {
+      solved = await ref
+          .read(userRepositoryProvider)
+          .solvedPlates(user.uid, widget.level);
+    } else {
+      solved = await ref
+          .read(localGuestStoreProvider)
+          .solvedPlates(widget.level);
+    }
     ref
         .read(gameControllerProvider.notifier)
-        .start(widget.level, solved, user.uid);
+        .start(widget.level, solved, user?.uid);
     return solved;
   }
 
@@ -104,6 +112,7 @@ class _GameViewState extends ConsumerState<_GameView> {
   int _biteSerial = 0;
   int _shakeSerial = 0;
   bool _dialogOpen = false;
+  bool _isDragging = false;
   String? _banner;
   bool _bannerGood = true;
   Timer? _bannerTimer;
@@ -194,6 +203,30 @@ class _GameViewState extends ConsumerState<_GameView> {
     ref.read(soundServiceProvider).play(Sfx.click);
     _c.press(b);
     _focus.requestFocus();
+  }
+
+  void _dropButton(OpButton b, int gapIndex) {
+    if (_isDragging) setState(() => _isDragging = false);
+    ref.read(soundServiceProvider).play(Sfx.click);
+    _c.insertButtonAt(b, gapIndex);
+    _focus.requestFocus();
+  }
+
+  void _moveToken(OpToken t, int gapIndex) {
+    if (_isDragging) setState(() => _isDragging = false);
+    ref.read(soundServiceProvider).play(Sfx.click);
+    _c.moveToken(t, gapIndex);
+    _focus.requestFocus();
+  }
+
+  void _removeDraggedOperator(OpToken t) {
+    if (_isDragging) setState(() => _isDragging = false);
+    _c.removeToken(t.id);
+    _focus.requestFocus();
+  }
+
+  void _setDragging(bool v) {
+    if (_isDragging != v) setState(() => _isDragging = v);
   }
 
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
@@ -335,6 +368,10 @@ class _GameViewState extends ConsumerState<_GameView> {
       if (next != null) {
         final ids = next.tokens.map((t) => t.id).toSet();
         _tokenKeys.removeWhere((id, _) => !ids.contains(id));
+        if (_isDragging &&
+            (next.plateSerial != prev?.plateSerial || next.gameOver)) {
+          _isDragging = false;
+        }
       }
     });
     final s = ref.watch(gameControllerProvider)!;
@@ -369,11 +406,16 @@ class _GameViewState extends ConsumerState<_GameView> {
       tokenKeys: _tokenKeys,
       buttonKeys: _buttonKeys,
       shakeSerial: _shakeSerial,
+      isDragging: _isDragging,
       onGapTap: (i) {
         _c.setCursor(i);
         _focus.requestFocus();
       },
       onOperatorTap: _removeOperator,
+      onButtonDropped: _dropButton,
+      onTokenMoved: _moveToken,
+      onOperatorDragRemoved: _removeDraggedOperator,
+      onDragChanged: _setDragging,
       onButton: _press,
       onFire: _fire,
       onClear: _clear,
@@ -475,7 +517,7 @@ class _GameViewState extends ConsumerState<_GameView> {
   }
 }
 
-/// Top bar: back, level, score, streak, lives and sound toggle.
+/// Top bar: back, level, score, streak, lives, sound toggle and account.
 class _Hud extends ConsumerWidget {
   const _Hud({required this.state, required this.zen});
 
@@ -487,90 +529,137 @@ class _Hud extends ConsumerWidget {
     final l = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final sound = ref.watch(settingsProvider.select((s) => s.soundEnabled));
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
+    final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+
+    final backButton = IconButton(
+      tooltip: l.backToLevels,
+      icon: const Icon(Icons.arrow_back_rounded),
+      onPressed: () => context.go(Routes.play),
+    );
+    final levelChip = Chip(
+      avatar: Icon(levelIcon(state.level), size: 18),
+      label: Text(levelName(l, state.level), overflow: TextOverflow.ellipsis),
+      visualDensity: VisualDensity.compact,
+    );
+    final streakChip = state.streak > 1
+        ? Chip(
+            avatar: const Icon(Icons.bolt_rounded, size: 18),
+            label: Text(l.streak(state.streak)),
+            visualDensity: VisualDensity.compact,
+            backgroundColor: scheme.tertiaryContainer,
+          )
+        : null;
+    final scoreWidget = Tooltip(
+      message: l.score,
       child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton(
-            tooltip: l.backToLevels,
-            icon: const Icon(Icons.arrow_back_rounded),
-            onPressed: () => context.go(Routes.play),
-          ),
-          Flexible(
-            child: Chip(
-              avatar: Icon(levelIcon(state.level), size: 18),
-              label: Text(
-                levelName(l, state.level),
-                overflow: TextOverflow.ellipsis,
-              ),
-              visualDensity: VisualDensity.compact,
+          Icon(Icons.stars_rounded, color: scheme.primary),
+          const SizedBox(width: 4),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            transitionBuilder: (child, anim) =>
+                ScaleTransition(scale: anim, child: child),
+            child: Text(
+              '${state.score}',
+              key: ValueKey(state.score),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w800),
             ),
-          ),
-          const Spacer(),
-          if (state.streak > 1)
-            Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: Chip(
-                avatar: const Icon(Icons.bolt_rounded, size: 18),
-                label: Text(l.streak(state.streak)),
-                visualDensity: VisualDensity.compact,
-                backgroundColor: scheme.tertiaryContainer,
-              ),
-            ),
-          Tooltip(
-            message: l.score,
-            child: Row(
-              children: [
-                Icon(Icons.stars_rounded, color: scheme.primary),
-                const SizedBox(width: 4),
-                AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 300),
-                  transitionBuilder: (child, anim) =>
-                      ScaleTransition(scale: anim, child: child),
-                  child: Text(
-                    '${state.score}',
-                    key: ValueKey(state.score),
-                    style: Theme.of(context).textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w800),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          if (zen)
-            Tooltip(
-              message: l.zenMode,
-              child: Icon(
-                Icons.self_improvement_rounded,
-                color: scheme.primary,
-              ),
-            )
-          else
-            Tooltip(
-              message: l.livesLeft(state.lives),
-              child: Row(
-                children: [
-                  for (var i = 0; i < maxLives; i++)
-                    Icon(
-                      i < state.lives
-                          ? Icons.favorite_rounded
-                          : Icons.heart_broken_outlined,
-                      size: 20,
-                      color: i < state.lives ? scheme.error : scheme.outline,
-                    ),
-                ],
-              ),
-            ),
-          IconButton(
-            tooltip: sound ? l.soundOff : l.soundOn,
-            icon: Icon(
-              sound ? Icons.volume_up_rounded : Icons.volume_off_rounded,
-            ),
-            onPressed: () => ref.read(settingsProvider.notifier).toggleSound(),
           ),
         ],
       ),
+    );
+    final livesWidget = zen
+        ? Tooltip(
+            message: l.zenMode,
+            child: Icon(Icons.self_improvement_rounded, color: scheme.primary),
+          )
+        : Tooltip(
+            message: l.livesLeft(state.lives),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (var i = 0; i < maxLives; i++)
+                  Icon(
+                    i < state.lives
+                        ? Icons.favorite_rounded
+                        : Icons.heart_broken_outlined,
+                    size: 20,
+                    color: i < state.lives ? scheme.error : scheme.outline,
+                  ),
+              ],
+            ),
+          );
+    final soundButton = IconButton(
+      tooltip: sound ? l.soundOff : l.soundOn,
+      icon: Icon(sound ? Icons.volume_up_rounded : Icons.volume_off_rounded),
+      onPressed: () => ref.read(settingsProvider.notifier).toggleSound(),
+    );
+    const accountButton = AccountButton();
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final effectiveWidth = constraints.maxWidth / textScale;
+        if (effectiveWidth >= 600) {
+          return Padding(
+            padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
+            child: Row(
+              children: [
+                backButton,
+                Flexible(child: levelChip),
+                const Spacer(),
+                if (streakChip != null)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: streakChip,
+                  ),
+                scoreWidget,
+                const SizedBox(width: 12),
+                livesWidget,
+                soundButton,
+                accountButton,
+              ],
+            ),
+          );
+        }
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(4, 4, 8, 4),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                children: [
+                  backButton,
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: levelChip,
+                    ),
+                  ),
+                  soundButton,
+                  accountButton,
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                child: Wrap(
+                  spacing: 12,
+                  runSpacing: 4,
+                  alignment: WrapAlignment.center,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    ?streakChip,
+                    scoreWidget,
+                    livesWidget,
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -729,8 +818,13 @@ class _Controls extends StatelessWidget {
     required this.tokenKeys,
     required this.buttonKeys,
     required this.shakeSerial,
+    required this.isDragging,
     required this.onGapTap,
     required this.onOperatorTap,
+    required this.onButtonDropped,
+    required this.onTokenMoved,
+    required this.onOperatorDragRemoved,
+    required this.onDragChanged,
     required this.onButton,
     required this.onFire,
     required this.onClear,
@@ -742,8 +836,13 @@ class _Controls extends StatelessWidget {
   final Map<int, GlobalKey> tokenKeys;
   final Map<OpButton, GlobalKey> buttonKeys;
   final int shakeSerial;
+  final bool isDragging;
   final ValueChanged<int> onGapTap;
   final ValueChanged<OpToken> onOperatorTap;
+  final void Function(OpButton button, int gapIndex) onButtonDropped;
+  final void Function(OpToken token, int gapIndex) onTokenMoved;
+  final ValueChanged<OpToken> onOperatorDragRemoved;
+  final ValueChanged<bool> onDragChanged;
   final ValueChanged<OpButton> onButton;
   final VoidCallback onFire;
   final VoidCallback onClear;
@@ -774,8 +873,14 @@ class _Controls extends StatelessWidget {
           tokenKeys: tokenKeys,
           errorIndex: error?.tokenIndex,
           shakeSerial: shakeSerial,
+          isDragging: isDragging,
+          enabled: !blocked,
           onGapTap: onGapTap,
           onOperatorTap: onOperatorTap,
+          onButtonDropped: onButtonDropped,
+          onTokenMoved: onTokenMoved,
+          onOperatorDragRemoved: onOperatorDragRemoved,
+          onDragChanged: onDragChanged,
         ),
         const SizedBox(height: 10),
         // LaTeX rendering right below the equation being built.
@@ -794,10 +899,13 @@ class _Controls extends StatelessWidget {
                       color: scheme.onSurfaceVariant,
                     ),
                     const SizedBox(width: 4),
-                    Text(
-                      l.latexPreview,
-                      style: theme.textTheme.labelMedium?.copyWith(
-                        color: scheme.onSurfaceVariant,
+                    Flexible(
+                      child: Text(
+                        l.latexPreview,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
                       ),
                     ),
                   ],
@@ -812,10 +920,14 @@ class _Controls extends StatelessWidget {
           duration: const Duration(milliseconds: 200),
           child: error == null
               ? Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 8,
+                    horizontal: 4,
+                  ),
                   child: Text(
-                    l.aimHint,
+                    l.dragHint,
                     textAlign: TextAlign.center,
+                    softWrap: true,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: scheme.onSurfaceVariant,
                     ),
@@ -851,6 +963,7 @@ class _Controls extends StatelessWidget {
             buttonKeys: buttonKeys,
             enabled: !blocked,
             onPressed: onButton,
+            onDragChanged: onDragChanged,
           ),
         ),
         const SizedBox(height: 12),

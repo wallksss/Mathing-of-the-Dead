@@ -1,7 +1,10 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../auth/account_button.dart';
+import '../../auth/guest_provider.dart';
+import '../../data/local_guest_store.dart';
 import '../../data/models.dart';
 import '../../data/user_repository.dart';
 import '../../l10n/generated/app_localizations.dart';
@@ -11,7 +14,7 @@ import '../../widgets/common.dart';
 import '../engine/difficulty.dart';
 import '../widgets/ammo_belt.dart';
 
-/// Home page: player stats (Firestore) and the four levels.
+/// Home page: player stats (Firestore or local guest store) and the four levels.
 class LevelSelectPage extends ConsumerStatefulWidget {
   const LevelSelectPage({super.key});
 
@@ -24,8 +27,10 @@ class _LevelSelectPageState extends ConsumerState<LevelSelectPage> {
 
   Future<PlayerProfile> _load() {
     final user = ref.read(currentUserProvider);
-    if (user == null) return Future.error(StateError('Not signed in'));
-    return ref.read(userRepositoryProvider).loadProfile(user);
+    if (user != null) {
+      return ref.read(userRepositoryProvider).loadProfile(user);
+    }
+    return ref.read(localGuestStoreProvider).loadProfile();
   }
 
   void _reload() => setState(() => _future = _load());
@@ -33,8 +38,19 @@ class _LevelSelectPageState extends ConsumerState<LevelSelectPage> {
   @override
   Widget build(BuildContext context) {
     ref.listen(dataVersionProvider, (_, _) => _reload());
+    ref.listen(currentUserProvider, (_, _) => _reload());
+    ref.listen(guestModeProvider, (_, _) => _reload());
     final l = AppLocalizations.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    final isGuest = ref.watch(currentUserProvider) == null;
     return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          l.appTitle,
+          style: horrorTitleStyle(size: 28, color: scheme.primary),
+        ),
+        actions: const [AccountButton()],
+      ),
       body: SafeArea(
         child: FutureBuilder<PlayerProfile>(
           future: _future,
@@ -53,8 +69,13 @@ class _LevelSelectPageState extends ConsumerState<LevelSelectPage> {
               },
               child: CustomScrollView(
                 slivers: [
+                  if (isGuest)
+                    const SliverPadding(
+                      padding: EdgeInsets.fromLTRB(16, 12, 16, 0),
+                      sliver: SliverToBoxAdapter(child: _GuestBanner()),
+                    ),
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                     sliver: SliverToBoxAdapter(
                       child: _Header(profile: profile),
                     ),
@@ -65,13 +86,16 @@ class _LevelSelectPageState extends ConsumerState<LevelSelectPage> {
                       builder: (context, constraints) {
                         final w = constraints.crossAxisExtent;
                         final columns = w >= 1200 ? 4 : (w >= 640 ? 2 : 1);
+                        final textScale =
+                            (MediaQuery.textScalerOf(context).scale(16) / 16)
+                                .clamp(1.0, 1.5);
                         return SliverGrid(
                           gridDelegate:
                               SliverGridDelegateWithFixedCrossAxisCount(
                                 crossAxisCount: columns,
                                 mainAxisSpacing: 12,
                                 crossAxisSpacing: 12,
-                                mainAxisExtent: 300,
+                                mainAxisExtent: 300 * textScale,
                               ),
                           delegate: SliverChildBuilderDelegate(
                             (context, i) => _LevelCard(
@@ -86,6 +110,91 @@ class _LevelSelectPageState extends ConsumerState<LevelSelectPage> {
                   ),
                 ],
               ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+class _GuestBanner extends ConsumerWidget {
+  const _GuestBanner();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Card(
+      margin: EdgeInsets.zero,
+      color: scheme.secondaryContainer,
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final textScale = MediaQuery.textScalerOf(context).scale(16) / 16;
+            final compact = constraints.maxWidth / textScale < 460;
+            final message = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.guestModeTitle,
+                  style: theme.textTheme.titleSmall?.copyWith(
+                    color: scheme.onSecondaryContainer,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  l.guestModeDesc,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: scheme.onSecondaryContainer,
+                  ),
+                ),
+              ],
+            );
+            final action = FilledButton.tonal(
+              onPressed: () {
+                ref.read(guestModeProvider.notifier).exit();
+                context.go(Routes.login);
+              },
+              child: Text(l.signInToSync),
+            );
+            if (compact) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        Icons.cloud_off_rounded,
+                        color: scheme.onSecondaryContainer,
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(child: message),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: action,
+                  ),
+                ],
+              );
+            }
+            return Row(
+              children: [
+                Icon(
+                  Icons.cloud_off_rounded,
+                  color: scheme.onSecondaryContainer,
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: message),
+                const SizedBox(width: 12),
+                action,
+              ],
             );
           },
         ),
@@ -112,10 +221,6 @@ class _Header extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l.appTitle,
-          style: horrorTitleStyle(size: 38, color: scheme.primary),
-        ),
         Text(
           l.welcomeBack(
             profile.nickname.isEmpty ? l.anonymousSurvivor : profile.nickname,

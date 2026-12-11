@@ -1,7 +1,7 @@
 // Bridge for packages that still use package:flutter/material (notably
-// firebase_ui_auth). Their widgets read the legacy Theme, which is a
-// different InheritedWidget from material_ui's, so without this they fall
-// back to the default light theme.
+// curved_navigation_bar and flutter_math_fork). Their widgets read the legacy
+// Theme, which is a different InheritedWidget from material_ui's, so without
+// this they fall back to the default light theme.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart' as legacy;
 import 'package:google_fonts/google_fonts.dart';
@@ -23,10 +23,9 @@ legacy.ThemeData buildLegacyTheme(AppSettings settings, Brightness brightness) {
   );
 }
 
-/// Gives app widgets placed inside legacy screens (e.g. the builders of
-/// firebase_ui's SignInScreen) the material_ui [Material] ancestor that
-/// InkWell, buttons and chips need; the legacy Scaffold only provides the
-/// legacy one.
+/// Gives app widgets placed inside legacy screens the material_ui [Material]
+/// ancestor that InkWell, buttons and chips need; the legacy Scaffold only
+/// provides the legacy one.
 class AppMaterialSurface extends StatelessWidget {
   const AppMaterialSurface({super.key, required this.child});
 

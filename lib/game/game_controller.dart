@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/prefs.dart';
+import '../data/local_guest_store.dart';
 import '../data/models.dart';
 import '../data/user_repository.dart';
 import '../settings/app_settings.dart';
@@ -150,7 +151,7 @@ class GameController extends Notifier<GameState?> {
   // ---------------------------------------------------------------- setup
 
   /// Starts (or resumes, if a game was saved) a game at [level].
-  void start(Difficulty level, Set<String> solved, String uid) {
+  void start(Difficulty level, Set<String> solved, String? uid) {
     _solved = {...solved};
     _uid = uid;
     final restored = _restore(level);
@@ -250,6 +251,31 @@ class GameController extends Notifier<GameState?> {
         ? button.ops.first
         : _smartBracket(button);
     insert(op);
+  }
+
+  /// Inserts [button] at [gapIndex], moving the cursor there first.
+  void insertButtonAt(OpButton button, int gapIndex) {
+    if (state == null || _s.gameOver) return;
+    if (!_s.level.buttons.contains(button)) {
+      state = _s.copyWith(event: InvalidKeyEvent());
+      return;
+    }
+    setCursor(gapIndex);
+    press(button);
+  }
+
+  /// Moves an existing [token] on the plate to [targetGap].
+  void moveToken(OpToken token, int targetGap) {
+    if (state == null || _s.gameOver) return;
+    final currentIndex = _s.tokens.indexWhere((t) => t.id == token.id);
+    if (currentIndex < 0) return;
+    final clampedGap = targetGap.clamp(0, _s.tokens.length);
+    if (clampedGap == currentIndex || clampedGap == currentIndex + 1) return;
+    final tokens = [..._s.tokens];
+    final moved = tokens.removeAt(currentIndex);
+    final insertIndex = currentIndex < clampedGap ? clampedGap - 1 : clampedGap;
+    tokens.insert(insertIndex, moved);
+    _edit(tokens, insertIndex + 1);
   }
 
   /// Opening or closing bracket for the single-button pairs (|x|, ⌊x⌋, ⌈x⌉).
@@ -455,11 +481,16 @@ class GameController extends Notifier<GameState?> {
 
   Future<void> _persistSolve(SolveRecord record, int streak) async {
     final uid = _uid;
-    if (uid == null) return;
     try {
-      await ref
-          .read(userRepositoryProvider)
-          .recordSolve(uid, record, streak: streak);
+      if (uid == null) {
+        await ref
+            .read(localGuestStoreProvider)
+            .recordSolve(record, streak: streak);
+      } else {
+        await ref
+            .read(userRepositoryProvider)
+            .recordSolve(uid, record, streak: streak);
+      }
       ref.read(dataVersionProvider.notifier).bump();
     } catch (e) {
       if (state != null) {
@@ -493,14 +524,20 @@ class GameController extends Notifier<GameState?> {
       state = s.copyWith(lives: 0, gameOver: true, streak: 0, event: event);
       _clearSave();
       final uid = _uid;
-      if (uid != null) {
-        ref
-            .read(userRepositoryProvider)
-            .recordRun(uid, s.score)
-            .catchError(
-              (Object e) => state = _s.copyWith(event: SaveFailedEvent('$e')),
-            );
-      }
+      final runFuture = uid == null
+          ? ref.read(localGuestStoreProvider).recordRun(s.score)
+          : ref.read(userRepositoryProvider).recordRun(uid, s.score);
+      runFuture
+          .then((_) {
+            if (ref.mounted) {
+              ref.read(dataVersionProvider.notifier).bump();
+            }
+          })
+          .catchError((Object e) {
+            if (state != null) {
+              state = _s.copyWith(event: SaveFailedEvent('$e'));
+            }
+          });
       return;
     }
     _skipped.add(s.plate);

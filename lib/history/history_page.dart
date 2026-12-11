@@ -1,15 +1,21 @@
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:intl/intl.dart';
+import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart' hide TextDirection;
+import 'package:material_ui/material_ui.dart';
 
+import '../auth/account_button.dart';
+import '../auth/guest_provider.dart';
+import '../data/local_guest_store.dart';
 import '../data/models.dart';
 import '../data/user_repository.dart';
 import '../game/engine/difficulty.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../routing/routes.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
 
-/// Every plate the player solved (Firestore), with its LaTeX rendering.
+/// Every plate the player solved (Firestore or local guest store), with its
+/// LaTeX rendering.
 class HistoryPage extends ConsumerStatefulWidget {
   const HistoryPage({super.key});
 
@@ -23,8 +29,10 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
 
   Future<List<SolveRecord>> _load() {
     final user = ref.read(currentUserProvider);
-    if (user == null) return Future.error(StateError('Not signed in'));
-    return ref.read(userRepositoryProvider).history(user.uid);
+    if (user != null) {
+      return ref.read(userRepositoryProvider).history(user.uid);
+    }
+    return ref.read(localGuestStoreProvider).history();
   }
 
   void _reload() => setState(() => _future = _load());
@@ -32,7 +40,11 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
   @override
   Widget build(BuildContext context) {
     ref.listen(dataVersionProvider, (_, _) => _reload());
+    ref.listen(currentUserProvider, (_, _) => _reload());
+    ref.listen(guestModeProvider, (_, _) => _reload());
     final l = AppLocalizations.of(context);
+    final isGuest = ref.watch(currentUserProvider) == null;
+    final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
         title: Text(l.historyTitle),
@@ -42,10 +54,75 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
             onPressed: _reload,
             icon: const Icon(Icons.refresh_rounded),
           ),
+          const AccountButton(),
         ],
       ),
       body: Column(
         children: [
+          if (isGuest)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+              child: Card(
+                margin: EdgeInsets.zero,
+                color: scheme.secondaryContainer,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final textScale =
+                          MediaQuery.textScalerOf(context).scale(16) / 16;
+                      final compact = constraints.maxWidth / textScale < 460;
+                      final notice = Row(
+                        children: [
+                          Icon(
+                            Icons.cloud_off_rounded,
+                            color: scheme.onSecondaryContainer,
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              l.guestHistoryNotice,
+                              style: Theme.of(context).textTheme.bodySmall
+                                  ?.copyWith(color: scheme.onSecondaryContainer),
+                            ),
+                          ),
+                        ],
+                      );
+                      final action = FilledButton.tonal(
+                        onPressed: () {
+                          ref.read(guestModeProvider.notifier).exit();
+                          context.go(Routes.login);
+                        },
+                        child: Text(l.signInToSync),
+                      );
+                      if (compact) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            notice,
+                            const SizedBox(height: 8),
+                            Align(
+                              alignment: AlignmentDirectional.centerEnd,
+                              child: action,
+                            ),
+                          ],
+                        );
+                      }
+                      return Row(
+                        children: [
+                          Expanded(child: notice),
+                          const SizedBox(width: 10),
+                          action,
+                        ],
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
           SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -130,9 +207,12 @@ class _RecordCard extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final locale = Localizations.localeOf(context).languageCode;
+    final dateLocale = DateFormat.localeExists(locale) ? locale : 'en';
     final date = record.solvedAt == null
         ? ''
-        : DateFormat.yMMMd(locale).add_Hm().format(record.solvedAt!.toLocal());
+        : DateFormat.yMMMd(
+            dateLocale,
+          ).add_Hm().format(record.solvedAt!.toLocal());
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -142,24 +222,27 @@ class _RecordCard extends StatelessWidget {
           children: [
             Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 2,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF7F7F2),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: const Color(0xFF1F1F1F),
-                      width: 2,
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 2,
                     ),
-                  ),
-                  child: Text(
-                    record.plate.split('').join(' '),
-                    style: plateTextStyle(
-                      size: 18,
-                      color: const Color(0xFF111111),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF7F7F2),
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(
+                        color: const Color(0xFF1F1F1F),
+                        width: 2,
+                      ),
+                    ),
+                    child: Text(
+                      record.plate.split('').join(' '),
+                      style: plateTextStyle(
+                        size: 18,
+                        color: const Color(0xFF111111),
+                      ),
                     ),
                   ),
                 ),

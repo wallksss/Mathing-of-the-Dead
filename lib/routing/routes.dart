@@ -4,7 +4,6 @@ import '../game/engine/difficulty.dart';
 /// reference routes without importing the whole router (and its providers).
 abstract final class Routes {
   static const login = '/login';
-  static const register = '/register';
   static const play = '/play';
   static const ranking = '/ranking';
   static const history = '/history';

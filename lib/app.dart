@@ -1,12 +1,11 @@
-import 'package:firebase_ui_localizations/firebase_ui_localizations.dart';
-import 'package:material_ui/material_ui.dart';
-// firebase_ui_auth still uses package:flutter/material widgets, which look up
-// the legacy Material/Cupertino localizations; register both sets until it
-// migrates to material_ui.
 import 'package:flutter_localizations/flutter_localizations.dart'
     as legacy
-    show GlobalCupertinoLocalizations, GlobalMaterialLocalizations;
+    show
+        GlobalCupertinoLocalizations,
+        GlobalMaterialLocalizations,
+        GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'l10n/generated/app_localizations.dart';
 import 'routing/router.dart';
@@ -15,12 +14,97 @@ import 'theme/app_theme.dart';
 import 'theme/legacy_theme.dart';
 import 'widgets/common.dart';
 
-const _localizationsDelegates = <LocalizationsDelegate<dynamic>>[
+const _rtlLanguageCodes = <String>{'ar', 'ur', 'pa'};
+
+Locale _fallbackLocaleFor(
+  LocalizationsDelegate<dynamic> base,
+  Locale locale,
+) {
+  if (base.isSupported(locale)) return locale;
+  const id = Locale('id');
+  if (base.isSupported(id)) return id;
+  return const Locale('en');
+}
+
+bool _isSupportedOrKnown(
+  LocalizationsDelegate<dynamic> base,
+  Locale locale,
+) =>
+    base.isSupported(locale) ||
+    supportedLanguages.any((l) => l.code == locale.languageCode);
+
+class _FallbackMaterialLocalizationsDelegate
+    extends LocalizationsDelegate<MaterialLocalizations> {
+  const _FallbackMaterialLocalizationsDelegate(this._base);
+
+  final LocalizationsDelegate<MaterialLocalizations> _base;
+
+  @override
+  bool isSupported(Locale locale) => _isSupportedOrKnown(_base, locale);
+
+  @override
+  Future<MaterialLocalizations> load(Locale locale) =>
+      _base.load(_fallbackLocaleFor(_base, locale));
+
+  @override
+  bool shouldReload(_FallbackMaterialLocalizationsDelegate old) => false;
+}
+
+class _FallbackWidgetsLocalizationsDelegate
+    extends LocalizationsDelegate<WidgetsLocalizations> {
+  const _FallbackWidgetsLocalizationsDelegate(this._base);
+
+  final LocalizationsDelegate<WidgetsLocalizations> _base;
+
+  @override
+  bool isSupported(Locale locale) => _isSupportedOrKnown(_base, locale);
+
+  @override
+  Future<WidgetsLocalizations> load(Locale locale) =>
+      _base.load(_fallbackLocaleFor(_base, locale));
+
+  @override
+  bool shouldReload(_FallbackWidgetsLocalizationsDelegate old) => false;
+}
+
+class _FallbackCupertinoLocalizationsDelegate
+    extends LocalizationsDelegate<dynamic> {
+  const _FallbackCupertinoLocalizationsDelegate(this._base);
+
+  final LocalizationsDelegate<dynamic> _base;
+
+  @override
+  Type get type => _base.type;
+
+  @override
+  bool isSupported(Locale locale) => _isSupportedOrKnown(_base, locale);
+
+  @override
+  Future<dynamic> load(Locale locale) =>
+      _base.load(_fallbackLocaleFor(_base, locale));
+
+  @override
+  bool shouldReload(_FallbackCupertinoLocalizationsDelegate old) => false;
+}
+
+final appLocalizationsDelegates = <LocalizationsDelegate<dynamic>>[
   AppLocalizations.delegate,
-  FirebaseUILocalizations.delegate,
-  ...GlobalMaterialLocalizations.delegates,
-  legacy.GlobalMaterialLocalizations.delegate,
-  legacy.GlobalCupertinoLocalizations.delegate,
+  const _FallbackMaterialLocalizationsDelegate(
+    GlobalMaterialLocalizations.delegate,
+  ),
+  const _FallbackWidgetsLocalizationsDelegate(
+    legacy.GlobalWidgetsLocalizations.delegate,
+  ),
+  for (final d in GlobalMaterialLocalizations.delegates)
+    if (d != GlobalMaterialLocalizations.delegate &&
+        d is! LocalizationsDelegate<WidgetsLocalizations>)
+      _FallbackCupertinoLocalizationsDelegate(d),
+  const _FallbackCupertinoLocalizationsDelegate(
+    legacy.GlobalMaterialLocalizations.delegate,
+  ),
+  const _FallbackCupertinoLocalizationsDelegate(
+    legacy.GlobalCupertinoLocalizations.delegate,
+  ),
 ];
 
 /// Applies the font size chosen in the settings to the whole app.
@@ -29,6 +113,25 @@ Widget _scaled(BuildContext context, Widget? child, double scale) {
   return MediaQuery(
     data: media.copyWith(textScaler: TextScaler.linear(scale)),
     child: child ?? const SizedBox.shrink(),
+  );
+}
+
+Widget _appWrapper(
+  BuildContext context,
+  Widget? child,
+  AppSettings settings,
+) {
+  final lang =
+      Localizations.maybeLocaleOf(context)?.languageCode ?? settings.localeCode;
+  final dir = _rtlLanguageCodes.contains(lang)
+      ? TextDirection.rtl
+      : TextDirection.ltr;
+  return Directionality(
+    textDirection: dir,
+    child: LegacyThemeBridge(
+      settings: settings,
+      child: _scaled(context, child, settings.textScale),
+    ),
   );
 }
 
@@ -47,12 +150,9 @@ class MathingApp extends ConsumerWidget {
       themeMode: settings.themeMode,
       locale: settings.locale,
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: _localizationsDelegates,
+      localizationsDelegates: appLocalizationsDelegates,
       routerConfig: router,
-      builder: (context, child) => LegacyThemeBridge(
-        settings: settings,
-        child: _scaled(context, child, settings.textScale),
-      ),
+      builder: (context, child) => _appWrapper(context, child, settings),
     );
   }
 }
@@ -74,11 +174,8 @@ class FirebaseSetupApp extends ConsumerWidget {
       themeMode: settings.themeMode,
       locale: settings.locale,
       supportedLocales: AppLocalizations.supportedLocales,
-      localizationsDelegates: _localizationsDelegates,
-      builder: (context, child) => LegacyThemeBridge(
-        settings: settings,
-        child: _scaled(context, child, settings.textScale),
-      ),
+      localizationsDelegates: appLocalizationsDelegates,
+      builder: (context, child) => _appWrapper(context, child, settings),
       home: Builder(
         builder: (context) {
           final l = AppLocalizations.of(context);
@@ -88,30 +185,32 @@ class FirebaseSetupApp extends ConsumerWidget {
                 constraints: const BoxConstraints(maxWidth: 520),
                 child: Padding(
                   padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.cloud_off_rounded,
-                        size: 64,
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                      const SizedBox(height: 16),
-                      Text(
-                        l.firebaseMissingTitle,
-                        style: Theme.of(context).textTheme.headlineSmall,
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        error == null
-                            ? l.firebaseMissingBody
-                            : l.firebaseErrorBody('$error'),
-                        textAlign: TextAlign.center,
-                      ),
-                      const SizedBox(height: 24),
-                      const LanguagePicker(),
-                    ],
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.cloud_off_rounded,
+                          size: 64,
+                          color: Theme.of(context).colorScheme.error,
+                        ),
+                        const SizedBox(height: 16),
+                        Text(
+                          l.firebaseMissingTitle,
+                          style: Theme.of(context).textTheme.headlineSmall,
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 12),
+                        Text(
+                          error == null
+                              ? l.firebaseMissingBody
+                              : l.firebaseErrorBody('$error'),
+                          textAlign: TextAlign.center,
+                        ),
+                        const SizedBox(height: 24),
+                        const LanguagePicker(compact: true),
+                      ],
+                    ),
                   ),
                 ),
               ),

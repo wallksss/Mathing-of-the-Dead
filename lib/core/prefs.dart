@@ -17,6 +17,12 @@ abstract final class PrefKeys {
   static const sound = 'sound_enabled';
   static const zombieSpeed = 'zombie_speed';
   static const locale = 'locale';
+  static const guestMode = 'guest_mode';
+  static const guestProfile = 'guest_profile';
+  static const guestRecords = 'guest_records';
+
+  /// Solved plates stored locally for guest mode.
+  static String guestSolved(String level) => 'guest_solved_$level';
 
   /// Saved game for a level (plate, tokens, run stats).
   static String game(String uid, String level) => 'game_${uid}_$level';

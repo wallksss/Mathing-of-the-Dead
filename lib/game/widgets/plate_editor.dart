@@ -5,10 +5,20 @@ import 'package:material_ui/material_ui.dart';
 import '../../theme/app_theme.dart';
 import '../engine/tokens.dart';
 
+/// Payload carried while dragging an operator from the ammo belt or plate.
+class OpDragData {
+  const OpDragData.button(this.button) : token = null;
+  const OpDragData.token(this.token) : button = null;
+
+  final OpButton? button;
+  final OpToken? token;
+}
+
 /// The big licence plate where the player builds the equation.
 ///
 /// Between every pair of tokens there is a "gap": tapping it moves the cursor
-/// there. Tapping an operator removes it (it flies back to the belt).
+/// there, and dropping an operator inserts or moves it there. Tapping or
+/// dragging an operator off the plate removes it.
 class PlateEditor extends StatefulWidget {
   const PlateEditor({
     super.key,
@@ -18,6 +28,12 @@ class PlateEditor extends StatefulWidget {
     required this.tokenKeys,
     required this.onGapTap,
     required this.onOperatorTap,
+    this.onButtonDropped,
+    this.onTokenMoved,
+    this.onOperatorDragRemoved,
+    this.onDragChanged,
+    this.isDragging = false,
+    this.enabled = true,
     this.errorIndex,
     this.shakeSerial = 0,
   });
@@ -28,6 +44,12 @@ class PlateEditor extends StatefulWidget {
   final Map<int, GlobalKey> tokenKeys;
   final ValueChanged<int> onGapTap;
   final ValueChanged<OpToken> onOperatorTap;
+  final void Function(OpButton button, int gapIndex)? onButtonDropped;
+  final void Function(OpToken token, int gapIndex)? onTokenMoved;
+  final ValueChanged<OpToken>? onOperatorDragRemoved;
+  final ValueChanged<bool>? onDragChanged;
+  final bool isDragging;
+  final bool enabled;
   final int? errorIndex;
 
   /// Incremented to shake the plate (wrong answer).
@@ -39,6 +61,8 @@ class PlateEditor extends StatefulWidget {
 
 class _PlateEditorState extends State<PlateEditor>
     with TickerProviderStateMixin {
+  bool _localDragging = false;
+
   late final AnimationController _blink = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1000),
@@ -54,6 +78,7 @@ class _PlateEditorState extends State<PlateEditor>
     super.didUpdateWidget(old);
     if (widget.shakeSerial != old.shakeSerial) _shake.forward(from: 0);
     if (widget.cursor != old.cursor) _blink.forward(from: 0);
+    if (!widget.enabled && _localDragging) _localDragging = false;
   }
 
   @override
@@ -61,6 +86,15 @@ class _PlateEditorState extends State<PlateEditor>
     _blink.dispose();
     _shake.dispose();
     super.dispose();
+  }
+
+  void _setLocalDragging(bool value) {
+    if (mounted && _localDragging != value) {
+      setState(() => _localDragging = value);
+    } else {
+      _localDragging = value;
+    }
+    widget.onDragChanged?.call(value);
   }
 
   GlobalKey _keyFor(Token t) => widget.tokenKeys.putIfAbsent(
@@ -71,6 +105,7 @@ class _PlateEditorState extends State<PlateEditor>
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final showDragHint = widget.enabled && (widget.isDragging || _localDragging);
     return AnimatedBuilder(
       animation: _shake,
       builder: (context, child) {
@@ -128,36 +163,60 @@ class _PlateEditorState extends State<PlateEditor>
                     horizontal: 8,
                     vertical: 12,
                   ),
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    runSpacing: 6,
-                    children: [
-                      for (var i = 0; i <= widget.tokens.length; i++) ...[
-                        _Gap(
-                          active: widget.cursor == i,
-                          blink: _blink,
-                          height: digitSize * 1.15,
-                          color: scheme.primary,
-                          onTap: () => widget.onGapTap(i),
-                        ),
-                        if (i < widget.tokens.length)
-                          _TokenView(
-                            key: _keyFor(widget.tokens[i]),
-                            token: widget.tokens[i],
-                            size: digitSize,
-                            error: widget.errorIndex == i,
-                            onTap: () {
-                              final t = widget.tokens[i];
-                              if (t is OpToken) {
-                                widget.onOperatorTap(t);
-                              } else {
-                                widget.onGapTap(i + 1);
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Wrap(
+                      textDirection: TextDirection.ltr,
+                      alignment: WrapAlignment.center,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      runSpacing: 6,
+                      children: [
+                        for (var i = 0; i <= widget.tokens.length; i++) ...[
+                          _Gap(
+                            gapIndex: i,
+                            active: widget.cursor == i,
+                            showDragHint: showDragHint,
+                            enabled: widget.enabled,
+                            blink: _blink,
+                            height: digitSize * 1.15,
+                            color: scheme.primary,
+                            onTap: () => widget.onGapTap(i),
+                            onDrop: (data) {
+                              _setLocalDragging(false);
+                              if (data.button != null) {
+                                widget.onButtonDropped?.call(data.button!, i);
+                              } else if (data.token != null) {
+                                widget.onTokenMoved?.call(data.token!, i);
                               }
                             },
                           ),
+                          if (i < widget.tokens.length)
+                            _TokenView(
+                              key: _keyFor(widget.tokens[i]),
+                              token: widget.tokens[i],
+                              size: digitSize,
+                              enabled: widget.enabled,
+                              error: widget.errorIndex == i,
+                              onTap: () {
+                                final t = widget.tokens[i];
+                                if (t is OpToken) {
+                                  widget.onOperatorTap(t);
+                                } else {
+                                  widget.onGapTap(i + 1);
+                                }
+                              },
+                              onDragChanged: _setLocalDragging,
+                              onDragCanceled: () {
+                                _setLocalDragging(false);
+                                final t = widget.tokens[i];
+                                if (t is OpToken) {
+                                  widget.onOperatorDragRemoved?.call(t);
+                                }
+                              },
+                            ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
                 ),
               ],
@@ -171,69 +230,161 @@ class _PlateEditorState extends State<PlateEditor>
 
 class _Gap extends StatelessWidget {
   const _Gap({
+    required this.gapIndex,
     required this.active,
+    required this.showDragHint,
+    required this.enabled,
     required this.blink,
     required this.height,
     required this.color,
     required this.onTap,
+    required this.onDrop,
   });
 
+  final int gapIndex;
   final bool active;
+  final bool showDragHint;
+  final bool enabled;
   final Animation<double> blink;
   final double height;
   final Color color;
   final VoidCallback onTap;
+  final ValueChanged<OpDragData> onDrop;
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.text,
-        child: SizedBox(
-          width: 16,
-          height: height,
-          child: Center(
-            child: active
-                ? FadeTransition(
-                    opacity: blink.drive(
-                      TweenSequence([
-                        TweenSequenceItem(
-                          tween: ConstantTween(1.0),
-                          weight: 55,
-                        ),
-                        TweenSequenceItem(
-                          tween: ConstantTween(0.15),
-                          weight: 45,
-                        ),
-                      ]),
-                    ),
-                    child: Container(
-                      width: 4,
-                      height: height * 0.9,
-                      decoration: BoxDecoration(
-                        color: color,
-                        borderRadius: BorderRadius.circular(2),
-                        boxShadow: [
-                          BoxShadow(
-                            color: color.withValues(alpha: 0.6),
-                            blurRadius: 8,
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                : Container(
-                    width: 2,
-                    height: height * 0.35,
-                    color: const Color(0x22000000),
+    return DragTarget<OpDragData>(
+      onWillAcceptWithDetails: (_) => enabled,
+      onAcceptWithDetails: (details) => onDrop(details.data),
+      builder: (context, candidateData, rejectedData) {
+        final hovered = candidateData.isNotEmpty;
+        final Widget slotChild;
+        if (hovered) {
+          slotChild = Container(
+            width: 4,
+            height: height * 0.85,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          );
+        } else if (active) {
+          slotChild = FadeTransition(
+            opacity: blink.drive(
+              TweenSequence([
+                TweenSequenceItem(tween: ConstantTween(1.0), weight: 55),
+                TweenSequenceItem(tween: ConstantTween(0.15), weight: 45),
+              ]),
+            ),
+            child: Container(
+              width: 4,
+              height: height * 0.9,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(2),
+                boxShadow: [
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.6),
+                    blurRadius: 8,
                   ),
+                ],
+              ),
+            ),
+          );
+        } else if (showDragHint) {
+          slotChild = Container(
+            width: 2,
+            height: height * 0.55,
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.45),
+              borderRadius: BorderRadius.circular(1),
+            ),
+          );
+        } else {
+          slotChild = Container(
+            width: 2,
+            height: height * 0.35,
+            color: const Color(0x22000000),
+          );
+        }
+
+        final container = AnimatedContainer(
+          duration: const Duration(milliseconds: 140),
+          curve: Curves.easeOut,
+          width: hovered ? 34 : 22,
+          height: height,
+          decoration: hovered
+              ? BoxDecoration(
+                  color: color.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: color, width: 2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: color.withValues(alpha: 0.35),
+                      blurRadius: 8,
+                    ),
+                  ],
+                )
+              : showDragHint
+              ? BoxDecoration(
+                  color: color.withValues(alpha: 0.06),
+                  borderRadius: BorderRadius.circular(6),
+                )
+              : null,
+          child: Center(child: slotChild),
+        );
+
+        return GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: MouseRegion(
+            cursor: SystemMouseCursors.text,
+            child: !hovered && showDragHint
+                ? CustomPaint(
+                    painter: _DashedSlotPainter(
+                      color: color.withValues(alpha: 0.45),
+                    ),
+                    child: container,
+                  )
+                : container,
           ),
-        ),
-      ),
+        );
+      },
     );
   }
+}
+
+class _DashedSlotPainter extends CustomPainter {
+  const _DashedSlotPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final rrect = RRect.fromRectAndRadius(
+      rect.deflate(0.75),
+      const Radius.circular(6),
+    );
+    final path = Path()..addRRect(rrect);
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.2;
+    const dash = 3.5;
+    const gap = 3.0;
+    for (final metric in path.computeMetrics()) {
+      var distance = 0.0;
+      while (distance < metric.length) {
+        final next = math.min(distance + dash, metric.length);
+        canvas.drawPath(metric.extractPath(distance, next), paint);
+        distance = next + gap;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedSlotPainter old) => old.color != color;
 }
 
 class _TokenView extends StatelessWidget {
@@ -241,14 +392,20 @@ class _TokenView extends StatelessWidget {
     super.key,
     required this.token,
     required this.size,
+    required this.enabled,
     required this.error,
     required this.onTap,
+    required this.onDragChanged,
+    required this.onDragCanceled,
   });
 
   final Token token;
   final double size;
+  final bool enabled;
   final bool error;
   final VoidCallback onTap;
+  final ValueChanged<bool> onDragChanged;
+  final VoidCallback onDragCanceled;
 
   @override
   Widget build(BuildContext context) {
@@ -276,17 +433,37 @@ class _TokenView extends StatelessWidget {
       );
     }
     final op = (t as OpToken).op;
-    return Semantics(
-      button: true,
-      label: op.symbol,
-      child: GestureDetector(
-        onTap: onTap,
-        child: MouseRegion(
-          cursor: SystemMouseCursors.click,
-          child: OperatorChip(
-            op: op,
-            size: size,
-            decoration: error ? errorBox : null,
+    final chip = OperatorChip(
+      op: op,
+      size: size,
+      decoration: error ? errorBox : null,
+    );
+    return Draggable<OpDragData>(
+      data: OpDragData.token(t),
+      maxSimultaneousDrags: enabled ? 1 : 0,
+      dragAnchorStrategy: pointerDragAnchorStrategy,
+      onDragStarted: () => onDragChanged(true),
+      onDragEnd: (_) => onDragChanged(false),
+      onDraggableCanceled: (_, _) => onDragCanceled(),
+      feedback: Material(
+        color: Colors.transparent,
+        child: FractionalTranslation(
+          translation: const Offset(-0.5, -0.5),
+          child: Transform.scale(
+            scale: 1.12,
+            child: OperatorChip(op: op, size: size),
+          ),
+        ),
+      ),
+      childWhenDragging: Opacity(opacity: 0.25, child: chip),
+      child: Semantics(
+        button: true,
+        label: op.symbol,
+        child: GestureDetector(
+          onTap: enabled ? onTap : null,
+          child: MouseRegion(
+            cursor: enabled ? SystemMouseCursors.grab : SystemMouseCursors.basic,
+            child: chip,
           ),
         ),
       ),

@@ -1,8 +1,6 @@
 // Development-only: shows the real login page using placeholder Firebase
 // options (nothing is sent until the user tries to sign in).
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_ui_auth/firebase_ui_auth.dart';
-import 'package:firebase_ui_oauth_google/firebase_ui_oauth_google.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:mathing_of_the_dead/app.dart';
@@ -22,10 +20,6 @@ Future<void> main() async {
       projectId: 'preview',
     ),
   );
-  FirebaseUIAuth.configureProviders([
-    EmailAuthProvider(),
-    GoogleProvider(clientId: 'preview.apps.googleusercontent.com'),
-  ]);
   runApp(
     ProviderScope(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],

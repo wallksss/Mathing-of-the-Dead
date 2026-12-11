@@ -292,4 +292,77 @@ void main() {
         .start(Difficulty.easy, {}, 'u2');
     expect(other.read(gameControllerProvider)!.plate, isNot('8131'));
   });
+
+  test('insertButtonAt inserts at gapIndex, handles smart brackets and "="', () {
+    startWith('2534', Difficulty.easy);
+    c().insertButtonAt(OpButton.abs, 0); // |2534
+    c().insertButtonAt(OpButton.minus, 2); // |2-534
+    c().insertButtonAt(OpButton.abs, 4); // |2-5|34
+    c().insertButtonAt(OpButton.equals, 5); // |2-5|=34
+    expect(plain(s()), '|2-5|=34');
+    expect(s().cursor, 6);
+    // Inserting "=" at another gap moves the existing "=".
+    c().insertButtonAt(OpButton.equals, 7); // |2-5|3=4
+    expect(plain(s()), '|2-5|3=4');
+    expect(s().tokens.whereType<OpToken>().where((t) => t.op == Op.equals), hasLength(1));
+  });
+
+  test('moveToken moves before/after current index and preserves digits', () {
+    startWith('1234', Difficulty.hard);
+    c().insertButtonAt(OpButton.plus, 1); // 1+234
+    c().insertButtonAt(OpButton.equals, 3); // 1+2=34
+    final plus = s().tokens[1] as OpToken;
+    expect(plus.op, Op.plus);
+
+    // Adjacent gaps (1 and 2) are no-ops.
+    c().moveToken(plus, 1);
+    expect(plain(s()), '1+2=34');
+    c().moveToken(plus, 2);
+    expect(plain(s()), '1+2=34');
+
+    // Move after current index (gap 5 is between 3 and 4).
+    c().moveToken(plus, 5);
+    expect(plain(s()), '12=3+4');
+    expect(s().cursor, 5);
+    expect(
+      s().tokens.whereType<DigitToken>().map((d) => d.value).join(),
+      '1234',
+    );
+
+    // Move before current index (gap 0 is before 1).
+    final movedPlus = s().tokens[4] as OpToken;
+    c().moveToken(movedPlus, 0);
+    expect(plain(s()), '+12=34');
+    expect(s().cursor, 1);
+    expect(
+      s().tokens.whereType<DigitToken>().map((d) => d.value).join(),
+      '1234',
+    );
+  });
+
+  test('guest mode saves solved plates, records, and profile to LocalGuestStore', () async {
+    final saved =
+        '{"plate":"8131","tokens":["8","1","3","1"],'
+        '"cursor":0,"score":0,"lives":3,"streak":0,"solvedThisRun":0,'
+        '"usedHint":false,"progress":0,"serial":0}';
+    prefs.setString(PrefKeys.game('', Difficulty.intermediate.name), saved);
+    c().start(Difficulty.intermediate, {}, null);
+    for (final ch in 's(8+1)=3**1'.split('')) {
+      c().type(ch);
+    }
+    final result = c().fire();
+    expect(result.isCorrect, isTrue);
+    await Future<void>.delayed(Duration.zero);
+    expect(repo.saved, isEmpty);
+    expect(prefs.getString('guest_solved_intermediate'), contains('8131'));
+    expect(prefs.getString('guest_records'), contains('8131'));
+    expect(prefs.getString('guest_profile'), contains('"solved":1'));
+
+    c().zombieArrived();
+    c().zombieArrived();
+    c().zombieArrived();
+    await Future<void>.delayed(Duration.zero);
+    expect(s().gameOver, isTrue);
+    expect(prefs.getString('guest_profile'), contains('"bestRun":'));
+  });
 }

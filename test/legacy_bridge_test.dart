@@ -1,6 +1,7 @@
 // Regression: after migrating to material_ui, widgets from packages that still
-// use package:flutter/material (firebase_ui_auth) crashed for lack of the
-// legacy MaterialLocalizations and rendered with the default light theme.
+// use package:flutter/material (curved_navigation_bar, flutter_math_fork)
+// crashed for lack of legacy MaterialLocalizations and rendered with the
+// default light theme.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart' as legacy;
 import 'package:flutter_localizations/flutter_localizations.dart'

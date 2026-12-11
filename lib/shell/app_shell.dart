@@ -1,12 +1,14 @@
 import 'package:curved_navigation_bar/curved_navigation_bar.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../auth/account_button.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../widgets/help_dialog.dart';
 
-/// Scaffold shared by every page after the login, with the curved navigation
-/// bar always visible at the bottom.
+/// Scaffold shared by every page after login/guest entry, adapting between a
+/// left Material 3 NavigationRail on wide viewports and CurvedNavigationBar on
+/// narrow viewports.
 class AppShell extends StatelessWidget {
   const AppShell({super.key, required this.navigationShell});
 
@@ -19,6 +21,75 @@ class AppShell extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final current = navigationShell.currentIndex;
+    final width = MediaQuery.sizeOf(context).width;
+
+    if (width >= 840) {
+      final extended = width >= 1120;
+      return Scaffold(
+        body: Row(
+          children: [
+            NavigationRail(
+              selectedIndex: current,
+              extended: extended,
+              trailingAtBottom: true,
+              labelType: extended
+                  ? NavigationRailLabelType.none
+                  : NavigationRailLabelType.selected,
+              onDestinationSelected: (index) => navigationShell.goBranch(
+                index,
+                initialLocation: index == current,
+              ),
+              destinations: [
+                NavigationRailDestination(
+                  icon: const Icon(Icons.sports_esports_rounded),
+                  label: Text(l.navPlay),
+                ),
+                NavigationRailDestination(
+                  icon: const Icon(Icons.leaderboard_rounded),
+                  label: Text(l.navRanking),
+                ),
+                NavigationRailDestination(
+                  icon: const Icon(Icons.history_edu_rounded),
+                  label: Text(l.navHistory),
+                ),
+                NavigationRailDestination(
+                  icon: const Icon(Icons.settings_rounded),
+                  label: Text(l.navSettings),
+                ),
+              ],
+              trailing: Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (extended)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: TextButton.icon(
+                          onPressed: () => showHelpDialog(context),
+                          icon: const Icon(Icons.help_outline_rounded),
+                          label: Text(l.navHelp),
+                        ),
+                      )
+                    else
+                      IconButton(
+                        tooltip: l.navHelp,
+                        onPressed: () => showHelpDialog(context),
+                        icon: const Icon(Icons.help_outline_rounded),
+                      ),
+                    const SizedBox(height: 8),
+                    AccountButton(extended: extended),
+                  ],
+                ),
+              ),
+            ),
+            const VerticalDivider(width: 1, thickness: 1),
+            Expanded(child: navigationShell),
+          ],
+        ),
+      );
+    }
+
     final items = <(IconData, String)>[
       (Icons.sports_esports_rounded, l.navPlay),
       (Icons.leaderboard_rounded, l.navRanking),

@@ -288,8 +288,7 @@ final class Binary extends Expr {
       case BinaryKind.multiply:
         return '${left.toLatex()} \\times ${right.toLatex()}';
       case BinaryKind.divide:
-        return '\\frac{${_stripParen(left).toLatex()}}'
-            '{${_stripParen(right).toLatex()}}';
+        return '${left.toLatex()} / ${right.toLatex()}';
       case BinaryKind.power:
         final base = left is Num || left is Bracket
             ? left.toLatex()

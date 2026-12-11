@@ -20,12 +20,12 @@ Prof. Walter Carnielli (os direitos do jogo original são dele).
 | Ação | Toque / mouse | Teclado |
 |---|---|---|
 | Mirar (mover o cursor) | tocar no espaço entre os dígitos | `←` `→` `Home` `End` |
-| Carregar operador | tocar no cartucho do cinto de munição | `+ - * / ( ) ! =` |
+| Carregar operador | arrastar para um espaço da placa ou tocar no cartucho | `+ - * / ( ) ! =` |
 | Potência `**` | `xʸ` | `**` ou `^` |
 | Raiz quadrada / cúbica | `√` / `∛` | `s` / `c` |
 | Módulo, base (piso), teto | `\|x\|`, `⌊x⌋`, `⌈x⌉` (abre/fecha sozinho) | `\|`, `[ ]`, `{ }` |
 | Passar por um dígito | — | digitar o próprio dígito |
-| Remover operador | tocar no operador da placa | `Backspace` / `Delete` |
+| Remover operador | arrastar para fora da placa ou tocar no operador | `Backspace` / `Delete` |
 | Atirar (verificar) | **Verificar** | `Enter` |
 | Limpar | **Limpar** | `Esc` |
 
@@ -91,5 +91,4 @@ O sinal de menos unário (`-(2 - 5)`) é aceito em todos os níveis.
   começa desligado.
 - **Ajuda**: um resumo das regras, disponível na barra de navegação.
 
-O jogo está disponível em português, inglês e espanhol, e funciona no
-celular, no computador e no navegador.
+O jogo está disponível em 23 idiomas (incluindo suporte a escrita da direita para a esquerda em árabe, urdu e punjabi), conta com modo visitante local e funciona no celular, no computador e no navegador.

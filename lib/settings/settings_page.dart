@@ -1,10 +1,13 @@
-import 'package:firebase_ui_auth/firebase_ui_auth.dart' show FirebaseUIAuth;
-import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../auth/account_button.dart';
+import '../auth/guest_provider.dart';
 import '../data/user_repository.dart';
 import '../l10n/generated/app_localizations.dart';
+import '../routing/routes.dart';
 import '../widgets/common.dart';
 import 'app_settings.dart';
 
@@ -15,7 +18,10 @@ class SettingsPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l.settingsTitle)),
+      appBar: AppBar(
+        title: Text(l.settingsTitle),
+        actions: const [AccountButton()],
+      ),
       body: LayoutBuilder(
         builder: (context, constraints) {
           const appearance = _AppearanceSection();
@@ -349,10 +355,10 @@ class _GameSection extends ConsumerWidget {
           onSelectionChanged: (v) => c.setZombieSpeed(v.first),
         ),
         _Label(l.language),
-        const LanguagePicker(),
+        const LanguagePicker(compact: true),
         const SizedBox(height: 16),
         Align(
-          alignment: Alignment.centerLeft,
+          alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             onPressed: c.reset,
             icon: const Icon(Icons.restart_alt_rounded),
@@ -373,14 +379,16 @@ class _AccountSection extends ConsumerStatefulWidget {
 
 class _AccountSectionState extends ConsumerState<_AccountSection> {
   final _nickname = TextEditingController();
-  late final Future<void> _loaded = _load();
+  late Future<void> _loaded = _load();
   bool _saving = false;
 
   Future<void> _load() async {
     final user = ref.read(currentUserProvider);
     if (user == null) return;
     final profile = await ref.read(userRepositoryProvider).loadProfile(user);
-    _nickname.text = profile.nickname;
+    if (mounted) {
+      _nickname.text = profile.nickname;
+    }
   }
 
   Future<void> _save() async {
@@ -393,9 +401,13 @@ class _AccountSectionState extends ConsumerState<_AccountSection> {
     try {
       await ref.read(userRepositoryProvider).updateNickname(user.uid, name);
       ref.read(dataVersionProvider.notifier).bump();
-      messenger.showSnackBar(SnackBar(content: Text(l.nicknameSaved)));
+      if (mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(l.nicknameSaved)));
+      }
     } catch (e) {
-      messenger.showSnackBar(SnackBar(content: Text(l.saveFailed('$e'))));
+      if (mounted) {
+        messenger.showSnackBar(SnackBar(content: Text(l.saveFailed('$e'))));
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -409,14 +421,38 @@ class _AccountSectionState extends ConsumerState<_AccountSection> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(currentUserProvider, (prev, next) {
+      if (prev?.uid != next?.uid) {
+        setState(() => _loaded = _load());
+      }
+    });
     final l = AppLocalizations.of(context);
     final user = ref.watch(currentUserProvider);
+
+    if (user == null) {
+      return _Section(
+        icon: Icons.person_outline_rounded,
+        title: l.guestModeTitle,
+        children: [
+          Text(l.guestModeDesc),
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            onPressed: () {
+              ref.read(guestModeProvider.notifier).exit();
+              context.go(Routes.login);
+            },
+            icon: const Icon(Icons.login_rounded),
+            label: Text(l.signInToSync),
+          ),
+        ],
+      );
+    }
+
     return _Section(
       icon: Icons.account_circle_rounded,
       title: l.account,
       children: [
-        if (user != null)
-          Text(l.signedInAs(user.email ?? user.displayName ?? user.uid)),
+        Text(l.signedInAs(user.email ?? user.displayName ?? user.uid)),
         const SizedBox(height: 12),
         FutureBuilder<void>(
           future: _loaded,
@@ -451,7 +487,7 @@ class _AccountSectionState extends ConsumerState<_AccountSection> {
         ),
         const SizedBox(height: 8),
         FilledButton.tonalIcon(
-          onPressed: () => FirebaseUIAuth.signOut(context: context),
+          onPressed: () => ref.read(firebaseAuthProvider).signOut(),
           icon: const Icon(Icons.logout_rounded),
           label: Text(l.signOut),
         ),

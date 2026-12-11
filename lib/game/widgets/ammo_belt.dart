@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../l10n/generated/app_localizations.dart';
 import '../engine/difficulty.dart';
 import '../engine/tokens.dart';
+import 'plate_editor.dart';
 
 String opButtonName(AppLocalizations l, OpButton b) => switch (b) {
   OpButton.plus => l.opPlus,
@@ -42,12 +43,14 @@ class AmmoBelt extends StatelessWidget {
     required this.level,
     required this.buttonKeys,
     required this.onPressed,
+    this.onDragChanged,
     this.enabled = true,
   });
 
   final Difficulty level;
   final Map<OpButton, GlobalKey> buttonKeys;
   final ValueChanged<OpButton> onPressed;
+  final ValueChanged<bool>? onDragChanged;
   final bool enabled;
 
   @override
@@ -77,6 +80,7 @@ class AmmoBelt extends StatelessWidget {
               button: b,
               enabled: enabled,
               onTap: () => onPressed(b),
+              onDragChanged: onDragChanged,
             ),
         ],
       ),
@@ -90,68 +94,121 @@ class _Cartridge extends StatelessWidget {
     required this.button,
     required this.enabled,
     required this.onTap,
+    this.onDragChanged,
   });
 
   final OpButton button;
   final bool enabled;
   final VoidCallback onTap;
+  final ValueChanged<bool>? onDragChanged;
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
+    return Tooltip(
+      message: '${opButtonName(l, button)}  ⌨ ${opButtonShortcut(button)}',
+      child: Draggable<OpDragData>(
+        data: OpDragData.button(button),
+        maxSimultaneousDrags: enabled ? 1 : 0,
+        dragAnchorStrategy: pointerDragAnchorStrategy,
+        onDragStarted: () => onDragChanged?.call(true),
+        onDragEnd: (_) => onDragChanged?.call(false),
+        feedback: FractionalTranslation(
+          translation: const Offset(-0.5, -0.5),
+          child: Transform.scale(
+            scale: 1.08,
+            child: Material(
+              color: Colors.transparent,
+              child: _CartridgeFace(
+                button: button,
+                enabled: true,
+                elevated: true,
+              ),
+            ),
+          ),
+        ),
+        childWhenDragging: Opacity(
+          opacity: 0.35,
+          child: _CartridgeFace(button: button, enabled: enabled),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            onTap: enabled ? onTap : null,
+            borderRadius: BorderRadius.circular(14),
+            child: _CartridgeFace(button: button, enabled: enabled),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CartridgeFace extends StatelessWidget {
+  const _CartridgeFace({
+    required this.button,
+    required this.enabled,
+    this.elevated = false,
+  });
+
+  final OpButton button;
+  final bool enabled;
+  final bool elevated;
+
+  @override
+  Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     final isEquals = button == OpButton.equals;
     final top = isEquals ? scheme.tertiaryContainer : scheme.secondaryContainer;
     final fg = isEquals
         ? scheme.onTertiaryContainer
         : scheme.onSecondaryContainer;
-    return Tooltip(
-      message: '${opButtonName(l, button)}  ⌨ ${opButtonShortcut(button)}',
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: enabled ? onTap : null,
-          borderRadius: BorderRadius.circular(14),
-          child: Ink(
-            width: 58,
-            height: 54,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [top, Color.lerp(top, scheme.shadow, 0.12)!],
+    return Ink(
+      width: 58,
+      height: 54,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(14),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [top, Color.lerp(top, scheme.shadow, 0.12)!],
+        ),
+        border: Border.all(color: Color.lerp(top, scheme.shadow, 0.25)!),
+        boxShadow: elevated
+            ? [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.3),
+                  blurRadius: 12,
+                  offset: const Offset(0, 6),
+                ),
+              ]
+            : null,
+      ),
+      child: Stack(
+        children: [
+          Center(
+            child: Text(
+              button.label,
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w700,
+                color: enabled ? fg : fg.withValues(alpha: 0.4),
               ),
-              border: Border.all(color: Color.lerp(top, scheme.shadow, 0.25)!),
-            ),
-            child: Stack(
-              children: [
-                Center(
-                  child: Text(
-                    button.label,
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w700,
-                      color: enabled ? fg : fg.withValues(alpha: 0.4),
-                    ),
-                  ),
-                ),
-                Positioned(
-                  right: 5,
-                  bottom: 2,
-                  child: Text(
-                    opButtonShortcut(button),
-                    style: TextStyle(
-                      fontSize: 9,
-                      color: fg.withValues(alpha: 0.6),
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    ),
-                  ),
-                ),
-              ],
             ),
           ),
-        ),
+          Positioned(
+            right: 5,
+            bottom: 2,
+            child: Text(
+              opButtonShortcut(button),
+              style: TextStyle(
+                fontSize: 9,
+                color: fg.withValues(alpha: 0.6),
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
