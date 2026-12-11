@@ -28,12 +28,16 @@ class AccountButton extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: Tooltip(
           message: l.accountTooltip,
-          child: OutlinedButton.icon(
-            onPressed: () => showAccountDialog(context),
-            icon: avatar,
-            label: Text(
-              user == null ? l.guestModeTitle : l.accountTooltip,
-              overflow: TextOverflow.ellipsis,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 200),
+            child: OutlinedButton.icon(
+              onPressed: () => showAccountDialog(context),
+              icon: avatar,
+              label: Text(
+                user == null ? l.guestModeTitle : l.accountTooltip,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
         ),
@@ -170,9 +174,11 @@ class _AccountDialogState extends ConsumerState<_AccountDialog> {
           ),
           FilledButton.icon(
             onPressed: () {
+              final router = GoRouter.of(context);
+              final guest = ref.read(guestModeProvider.notifier);
               Navigator.of(context).pop();
-              ref.read(guestModeProvider.notifier).exit();
-              context.go(Routes.login);
+              guest.exit();
+              router.go(Routes.login);
             },
             icon: const Icon(Icons.login_rounded),
             label: Text(l.signInToSync),
@@ -237,8 +243,9 @@ class _AccountDialogState extends ConsumerState<_AccountDialog> {
         ),
         FilledButton.tonalIcon(
           onPressed: () async {
+            final auth = ref.read(firebaseAuthProvider);
             Navigator.of(context).pop();
-            await ref.read(firebaseAuthProvider).signOut();
+            await auth.signOut();
           },
           icon: const Icon(Icons.logout_rounded),
           label: Text(l.signOut),

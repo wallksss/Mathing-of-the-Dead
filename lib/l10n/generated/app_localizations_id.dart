@@ -418,10 +418,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get opAbs => 'Nilai mutlak';
 
   @override
-  String get opFloor => 'Floor';
+  String get opFloor => 'Pembulatan ke bawah';
 
   @override
-  String get opCeil => 'Ceiling';
+  String get opCeil => 'Pembulatan ke atas';
 
   @override
   String get opEquals => 'Tanda sama dengan';

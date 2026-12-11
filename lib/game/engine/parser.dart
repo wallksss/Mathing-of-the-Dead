@@ -246,7 +246,7 @@ String _tokenLatex(Token t) {
     Op.plus => '+',
     Op.minus => '-',
     Op.times => '\\times',
-    Op.divide => '\\div',
+    Op.divide => '/',
     Op.power => '\\ast\\ast',
     Op.lparen => '(',
     Op.rparen => ')',

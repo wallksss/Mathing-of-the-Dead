@@ -119,8 +119,8 @@
   "opCbrt": "Oyod pangkat telu",
   "opFactorial": "Faktorial",
   "opAbs": "Nilai mutlak",
-  "opFloor": "Floor",
-  "opCeil": "Ceiling",
+  "opFloor": "Pambunderan mangisor",
+  "opCeil": "Pambunderan mandhuwur",
   "opEquals": "Tanda padha karo",
 
   "rankingTitle": "Aula Para Slamet",

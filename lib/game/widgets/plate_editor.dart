@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../theme/app_theme.dart';
@@ -34,6 +35,7 @@ class PlateEditor extends StatefulWidget {
     this.onDragChanged,
     this.isDragging = false,
     this.enabled = true,
+    this.compact = false,
     this.errorIndex,
     this.shakeSerial = 0,
   });
@@ -50,6 +52,7 @@ class PlateEditor extends StatefulWidget {
   final ValueChanged<bool>? onDragChanged;
   final bool isDragging;
   final bool enabled;
+  final bool compact;
   final int? errorIndex;
 
   /// Incremented to shake the plate (wrong answer).
@@ -62,6 +65,7 @@ class PlateEditor extends StatefulWidget {
 class _PlateEditorState extends State<PlateEditor>
     with TickerProviderStateMixin {
   bool _localDragging = false;
+  int? _digitHoverGap;
 
   late final AnimationController _blink = AnimationController(
     vsync: this,
@@ -79,6 +83,9 @@ class _PlateEditorState extends State<PlateEditor>
     if (widget.shakeSerial != old.shakeSerial) _shake.forward(from: 0);
     if (widget.cursor != old.cursor) _blink.forward(from: 0);
     if (!widget.enabled && _localDragging) _localDragging = false;
+    if (!widget.enabled || (!widget.isDragging && !_localDragging)) {
+      _digitHoverGap = null;
+    }
   }
 
   @override
@@ -90,11 +97,34 @@ class _PlateEditorState extends State<PlateEditor>
 
   void _setLocalDragging(bool value) {
     if (mounted && _localDragging != value) {
-      setState(() => _localDragging = value);
+      setState(() {
+        _localDragging = value;
+        if (!value) _digitHoverGap = null;
+      });
     } else {
       _localDragging = value;
+      if (!value) _digitHoverGap = null;
     }
     widget.onDragChanged?.call(value);
+  }
+
+  void _setDigitHoverGap(int? gap) {
+    if (_digitHoverGap == gap) return;
+    if (mounted) {
+      setState(() => _digitHoverGap = gap);
+    } else {
+      _digitHoverGap = gap;
+    }
+  }
+
+  void _handleDrop(OpDragData data, int gapIndex) {
+    _digitHoverGap = null;
+    _setLocalDragging(false);
+    if (data.button != null) {
+      widget.onButtonDropped?.call(data.button!, gapIndex);
+    } else if (data.token != null) {
+      widget.onTokenMoved?.call(data.token!, gapIndex);
+    }
   }
 
   GlobalKey _keyFor(Token t) => widget.tokenKeys.putIfAbsent(
@@ -115,9 +145,9 @@ class _PlateEditorState extends State<PlateEditor>
       },
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final digitSize = (constraints.maxWidth / 13)
-              .clamp(30.0, 52.0)
-              .toDouble();
+          final digitSize = widget.compact
+              ? (constraints.maxWidth / 14).clamp(26.0, 46.0).toDouble()
+              : (constraints.maxWidth / 13).clamp(30.0, 52.0).toDouble();
           return Container(
             decoration: BoxDecoration(
               color: const Color(0xFFF7F7F2),
@@ -159,10 +189,9 @@ class _PlateEditorState extends State<PlateEditor>
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 12,
-                  ),
+                  padding: widget.compact
+                      ? const EdgeInsets.symmetric(horizontal: 6, vertical: 8)
+                      : const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                   child: Directionality(
                     textDirection: TextDirection.ltr,
                     child: Wrap(
@@ -175,25 +204,20 @@ class _PlateEditorState extends State<PlateEditor>
                           _Gap(
                             gapIndex: i,
                             active: widget.cursor == i,
+                            externalHover: _digitHoverGap == i,
                             showDragHint: showDragHint,
                             enabled: widget.enabled,
                             blink: _blink,
                             height: digitSize * 1.15,
                             color: scheme.primary,
                             onTap: () => widget.onGapTap(i),
-                            onDrop: (data) {
-                              _setLocalDragging(false);
-                              if (data.button != null) {
-                                widget.onButtonDropped?.call(data.button!, i);
-                              } else if (data.token != null) {
-                                widget.onTokenMoved?.call(data.token!, i);
-                              }
-                            },
+                            onDrop: (data) => _handleDrop(data, i),
                           ),
                           if (i < widget.tokens.length)
                             _TokenView(
                               key: _keyFor(widget.tokens[i]),
                               token: widget.tokens[i],
+                              tokenIndex: i,
                               size: digitSize,
                               enabled: widget.enabled,
                               error: widget.errorIndex == i,
@@ -206,6 +230,8 @@ class _PlateEditorState extends State<PlateEditor>
                                 }
                               },
                               onDragChanged: _setLocalDragging,
+                              onDigitHoverChanged: _setDigitHoverGap,
+                              onDropAtGap: _handleDrop,
                               onDragCanceled: () {
                                 _setLocalDragging(false);
                                 final t = widget.tokens[i];
@@ -232,6 +258,7 @@ class _Gap extends StatelessWidget {
   const _Gap({
     required this.gapIndex,
     required this.active,
+    this.externalHover = false,
     required this.showDragHint,
     required this.enabled,
     required this.blink,
@@ -243,6 +270,7 @@ class _Gap extends StatelessWidget {
 
   final int gapIndex;
   final bool active;
+  final bool externalHover;
   final bool showDragHint;
   final bool enabled;
   final Animation<double> blink;
@@ -257,7 +285,7 @@ class _Gap extends StatelessWidget {
       onWillAcceptWithDetails: (_) => enabled,
       onAcceptWithDetails: (details) => onDrop(details.data),
       builder: (context, candidateData, rejectedData) {
-        final hovered = candidateData.isNotEmpty;
+        final hovered = externalHover || candidateData.isNotEmpty;
         final Widget slotChild;
         if (hovered) {
           slotChild = Container(
@@ -391,21 +419,34 @@ class _TokenView extends StatelessWidget {
   const _TokenView({
     super.key,
     required this.token,
+    required this.tokenIndex,
     required this.size,
     required this.enabled,
     required this.error,
     required this.onTap,
     required this.onDragChanged,
+    required this.onDigitHoverChanged,
+    required this.onDropAtGap,
     required this.onDragCanceled,
   });
 
   final Token token;
+  final int tokenIndex;
   final double size;
   final bool enabled;
   final bool error;
   final VoidCallback onTap;
   final ValueChanged<bool> onDragChanged;
+  final ValueChanged<int?> onDigitHoverChanged;
+  final void Function(OpDragData data, int gapIndex) onDropAtGap;
   final VoidCallback onDragCanceled;
+
+  bool _isRightHalf(BuildContext context, Offset globalOffset) {
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return false;
+    final local = box.globalToLocal(globalOffset);
+    return local.dx >= box.size.width / 2;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -417,16 +458,31 @@ class _TokenView extends StatelessWidget {
     );
     final t = token;
     if (t is DigitToken) {
-      return GestureDetector(
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          decoration: error ? errorBox : null,
-          child: Text(
-            '${t.value}',
-            style: plateTextStyle(
-              size: size * 1.1,
-              color: const Color(0xFF111111),
+      return DragTarget<OpDragData>(
+        onWillAcceptWithDetails: (_) => enabled,
+        onMove: (details) {
+          if (!enabled) return;
+          final rightHalf = _isRightHalf(context, details.offset);
+          onDigitHoverChanged(rightHalf ? tokenIndex + 1 : tokenIndex);
+        },
+        onLeave: (_) => onDigitHoverChanged(null),
+        onAcceptWithDetails: (details) {
+          final rightHalf = _isRightHalf(context, details.offset);
+          final targetGap = rightHalf ? tokenIndex + 1 : tokenIndex;
+          onDigitHoverChanged(null);
+          onDropAtGap(details.data, targetGap);
+        },
+        builder: (context, _, _) => GestureDetector(
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            decoration: error ? errorBox : null,
+            child: Text(
+              '${t.value}',
+              style: plateTextStyle(
+                size: size * 1.1,
+                color: const Color(0xFF111111),
+              ),
             ),
           ),
         ),
@@ -471,6 +527,15 @@ class _TokenView extends StatelessWidget {
   }
 }
 
+String? _opTex(Op op) => switch (op) {
+  Op.cbrt => r'\sqrt[3]{\phantom{x}}',
+  Op.floorOpen => r'\lfloor',
+  Op.floorClose => r'\rfloor',
+  Op.ceilOpen => r'\lceil',
+  Op.ceilClose => r'\rceil',
+  _ => null,
+};
+
 /// Visual of an operator token (also used by the flying animation).
 class OperatorChip extends StatelessWidget {
   const OperatorChip({
@@ -490,6 +555,18 @@ class OperatorChip extends StatelessWidget {
     final isEquals = op == Op.equals;
     final bg = isEquals ? scheme.tertiary : scheme.primary;
     final fg = isEquals ? scheme.onTertiary : scheme.onPrimary;
+    final textColor = decoration == null ? fg : scheme.error;
+    final tex = _opTex(op);
+    final fallback = Text(
+      op.symbol,
+      textAlign: TextAlign.center,
+      style: TextStyle(
+        fontSize: size * 0.72,
+        fontWeight: FontWeight.w700,
+        color: textColor,
+        height: 1.25,
+      ),
+    );
     return Container(
       constraints: BoxConstraints(minWidth: size * 0.62),
       padding: EdgeInsets.symmetric(horizontal: size * 0.12, vertical: 2),
@@ -507,16 +584,24 @@ class OperatorChip extends StatelessWidget {
               ),
             ],
           ),
-      child: Text(
-        op.symbol,
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: size * 0.72,
-          fontWeight: FontWeight.w700,
-          color: decoration == null ? fg : scheme.error,
-          height: 1.25,
-        ),
-      ),
+      child: tex == null
+          ? fallback
+          : Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: Directionality(
+                textDirection: TextDirection.ltr,
+                child: Math.tex(
+                  tex,
+                  textStyle: TextStyle(
+                    fontSize: size * 0.68,
+                    fontWeight: FontWeight.w700,
+                    color: textColor,
+                  ),
+                  onErrorFallback: (_) => fallback,
+                ),
+              ),
+            ),
     );
   }
 }

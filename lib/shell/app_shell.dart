@@ -28,60 +28,78 @@ class AppShell extends StatelessWidget {
       return Scaffold(
         body: Row(
           children: [
-            NavigationRail(
-              selectedIndex: current,
-              extended: extended,
-              trailingAtBottom: true,
-              labelType: extended
-                  ? NavigationRailLabelType.none
-                  : NavigationRailLabelType.selected,
-              onDestinationSelected: (index) => navigationShell.goBranch(
-                index,
-                initialLocation: index == current,
-              ),
-              destinations: [
-                NavigationRailDestination(
-                  icon: const Icon(Icons.sports_esports_rounded),
-                  label: Text(l.navPlay),
-                ),
-                NavigationRailDestination(
-                  icon: const Icon(Icons.leaderboard_rounded),
-                  label: Text(l.navRanking),
-                ),
-                NavigationRailDestination(
-                  icon: const Icon(Icons.history_edu_rounded),
-                  label: Text(l.navHistory),
-                ),
-                NavigationRailDestination(
-                  icon: const Icon(Icons.settings_rounded),
-                  label: Text(l.navSettings),
-                ),
-              ],
-              trailing: Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (extended)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        child: TextButton.icon(
-                          onPressed: () => showHelpDialog(context),
-                          icon: const Icon(Icons.help_outline_rounded),
-                          label: Text(l.navHelp),
+            LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
+                    child: IntrinsicHeight(
+                      child: NavigationRail(
+                        selectedIndex: current,
+                        extended: extended,
+                        trailingAtBottom: true,
+                        labelType: extended
+                            ? NavigationRailLabelType.none
+                            : NavigationRailLabelType.selected,
+                        onDestinationSelected: (index) =>
+                            navigationShell.goBranch(
+                              index,
+                              initialLocation: index == current,
+                            ),
+                        destinations: [
+                          NavigationRailDestination(
+                            icon: const Icon(Icons.sports_esports_rounded),
+                            label: Text(l.navPlay),
+                          ),
+                          NavigationRailDestination(
+                            icon: const Icon(Icons.leaderboard_rounded),
+                            label: Text(l.navRanking),
+                          ),
+                          NavigationRailDestination(
+                            icon: const Icon(Icons.history_edu_rounded),
+                            label: Text(l.navHistory),
+                          ),
+                          NavigationRailDestination(
+                            icon: const Icon(Icons.settings_rounded),
+                            label: Text(l.navSettings),
+                          ),
+                        ],
+                        trailing: Padding(
+                          padding: const EdgeInsets.only(bottom: 16),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (extended)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                  ),
+                                  child: TextButton.icon(
+                                    onPressed: () => showHelpDialog(context),
+                                    icon: const Icon(
+                                      Icons.help_outline_rounded,
+                                    ),
+                                    label: Text(l.navHelp),
+                                  ),
+                                )
+                              else
+                                IconButton(
+                                  tooltip: l.navHelp,
+                                  onPressed: () => showHelpDialog(context),
+                                  icon: const Icon(Icons.help_outline_rounded),
+                                ),
+                              const SizedBox(height: 8),
+                              AccountButton(extended: extended),
+                            ],
+                          ),
                         ),
-                      )
-                    else
-                      IconButton(
-                        tooltip: l.navHelp,
-                        onPressed: () => showHelpDialog(context),
-                        icon: const Icon(Icons.help_outline_rounded),
                       ),
-                    const SizedBox(height: 8),
-                    AccountButton(extended: extended),
-                  ],
-                ),
-              ),
+                    ),
+                  ),
+                );
+              },
             ),
             const VerticalDivider(width: 1, thickness: 1),
             Expanded(child: navigationShell),

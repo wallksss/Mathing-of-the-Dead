@@ -119,8 +119,8 @@
   "opCbrt": "Akar kubik",
   "opFactorial": "Faktorial",
   "opAbs": "Nilai mutlak",
-  "opFloor": "Floor",
-  "opCeil": "Ceiling",
+  "opFloor": "Pembulatan ke bawah",
+  "opCeil": "Pembulatan ke atas",
   "opEquals": "Tanda sama dengan",
 
   "rankingTitle": "Aula Para Penyintas",

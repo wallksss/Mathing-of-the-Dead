@@ -21,10 +21,14 @@ import 'package:mathing_of_the_dead/game/pages/game_page.dart';
 import 'package:mathing_of_the_dead/game/pages/level_select_page.dart';
 import 'package:mathing_of_the_dead/game/widgets/ammo_belt.dart';
 import 'package:mathing_of_the_dead/game/widgets/plate_editor.dart';
+import 'package:mathing_of_the_dead/game/widgets/zombie_scene.dart';
 import 'package:mathing_of_the_dead/history/history_page.dart';
 import 'package:mathing_of_the_dead/l10n/generated/app_localizations.dart';
 import 'package:mathing_of_the_dead/ranking/ranking_page.dart';
 import 'package:mathing_of_the_dead/routing/routes.dart';
+import 'package:mathing_of_the_dead/settings/app_settings.dart';
+import 'package:mathing_of_the_dead/settings/settings_page.dart';
+import 'package:mathing_of_the_dead/theme/app_theme.dart';
 import 'package:mathing_of_the_dead/widgets/common.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -64,7 +68,13 @@ void _setSurface(WidgetTester tester, Size size) {
   });
 }
 
-Widget _wrapPage(Widget child, SharedPreferences prefs, {String locale = 'en'}) {
+Widget _wrapPage(
+  Widget child,
+  SharedPreferences prefs, {
+  String locale = 'en',
+  double textScale = 1.0,
+  ThemeData? theme,
+}) {
   return ProviderScope(
     overrides: [
       sharedPreferencesProvider.overrideWithValue(prefs),
@@ -73,12 +83,24 @@ Widget _wrapPage(Widget child, SharedPreferences prefs, {String locale = 'en'}) 
     ],
     child: MaterialApp(
       locale: Locale(locale),
+      theme: theme,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: appLocalizationsDelegates,
+      builder: (context, appChild) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(
+          textScaler: TextScaler.linear(textScale),
+        ),
+        child: appChild!,
+      ),
       home: child,
     ),
   );
 }
+
+Finder _plateGaps() => find.descendant(
+  of: find.byType(PlateEditor),
+  matching: find.byWidgetPredicate((w) => w.runtimeType.toString() == '_Gap'),
+);
 
 void main() {
   setUpAll(() {
@@ -218,7 +240,7 @@ void main() {
         of: find.byType(AmmoBelt),
         matching: find.text('+'),
       ).first;
-      final gaps = find.byType(DragTarget<OpDragData>);
+      final gaps = _plateGaps();
       expect(gaps, findsNWidgets(6)); // 5 tokens -> 6 gaps
 
       final from = tester.getCenter(plusCartridge);
@@ -242,7 +264,7 @@ void main() {
         matching: find.text('+'),
       );
       expect(placedPlus, findsOneWidget);
-      final updatedGaps = find.byType(DragTarget<OpDragData>);
+      final updatedGaps = _plateGaps();
       expect(updatedGaps, findsNWidgets(7)); // 6 tokens -> 7 gaps
 
       final plusCenter = tester.getCenter(placedPlus);
@@ -258,6 +280,137 @@ void main() {
       expect(
         plain(),
         '${digits[0]}${digits[1]}=${digits[2]}+${digits[3]}',
+      );
+    });
+
+    testWidgets('dropping onto left and right half of a DigitToken inserts into gap i vs i + 1', (
+      tester,
+    ) async {
+      _setSurface(tester, const Size(900, 800));
+      final prefs = await _initPrefs();
+      final container = ProviderContainer(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          firebaseAuthProvider.overrideWithValue(_FakeAuth()),
+          userRepositoryProvider.overrideWithValue(_FakeRepo()),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      container.listen(gameControllerProvider, (_, _) {});
+      final controller = container.read(gameControllerProvider.notifier);
+      controller.start(Difficulty.hard, {}, null);
+      final tokenKeys = <int, GlobalKey>{};
+      final buttonKeys = <OpButton, GlobalKey>{};
+
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: MaterialApp(
+            locale: const Locale('en'),
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: appLocalizationsDelegates,
+            home: Scaffold(
+              body: Consumer(
+                builder: (context, ref, _) {
+                  final s = ref.watch(gameControllerProvider)!;
+                  return SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        PlateEditor(
+                          tokens: s.tokens,
+                          cursor: s.cursor,
+                          header: 'Test',
+                          tokenKeys: tokenKeys,
+                          onGapTap: controller.setCursor,
+                          onOperatorTap: (t) => controller.removeToken(t.id),
+                          onButtonDropped: controller.insertButtonAt,
+                          onTokenMoved: controller.moveToken,
+                          onOperatorDragRemoved: (t) =>
+                              controller.removeToken(t.id),
+                        ),
+                        const SizedBox(height: 16),
+                        AmmoBelt(
+                          level: Difficulty.hard,
+                          buttonKeys: buttonKeys,
+                          onPressed: controller.press,
+                        ),
+                      ],
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+
+      String plain() => container
+          .read(gameControllerProvider)!
+          .tokens
+          .map((t) => t.plain)
+          .join();
+      final digitTokens = container
+          .read(gameControllerProvider)!
+          .tokens
+          .whereType<DigitToken>()
+          .toList();
+      final digits = digitTokens.map((d) => '${d.value}').toList();
+
+      // Verify AmmoBelt tooltips do not contain the broken glyph '⌨'.
+      for (final tooltip in tester.widgetList<Tooltip>(
+        find.descendant(
+          of: find.byType(AmmoBelt),
+          matching: find.byType(Tooltip),
+        ),
+      )) {
+        expect(tooltip.message, isNot(contains('⌨')));
+      }
+
+      // Drop '-' onto the LEFT half of digitTokens[2] (at token index 3 -> gap 3).
+      final d2RectBefore = tester.getRect(
+        find.byKey(tokenKeys[digitTokens[2].id]!),
+      );
+      final minusCartridge = find.byKey(buttonKeys[OpButton.minus]!);
+      final leftDropGesture = await tester.startGesture(
+        tester.getCenter(minusCartridge),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      await leftDropGesture.moveTo(
+        Offset(d2RectBefore.left + d2RectBefore.width * 0.2, d2RectBefore.center.dy),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      await leftDropGesture.up();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+
+      expect(
+        plain(),
+        '${digits[0]}${digits[1]}=-${digits[2]}${digits[3]}',
+      );
+
+      // Drop '+' onto the RIGHT half of digitTokens[2] (now at token index 4 -> gap 5).
+      final d2RectAfter = tester.getRect(
+        find.byKey(tokenKeys[digitTokens[2].id]!),
+      );
+      final plusCartridge = find.byKey(buttonKeys[OpButton.plus]!);
+      final rightDropGesture = await tester.startGesture(
+        tester.getCenter(plusCartridge),
+      );
+      await tester.pump(const Duration(milliseconds: 50));
+      await rightDropGesture.moveTo(
+        Offset(d2RectAfter.right - d2RectAfter.width * 0.2, d2RectAfter.center.dy),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      await rightDropGesture.up();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 150));
+
+      expect(
+        plain(),
+        '${digits[0]}${digits[1]}=-${digits[2]}+${digits[3]}',
       );
     });
   });
@@ -306,6 +459,39 @@ void main() {
       expect(find.byType(NavigationRail), findsNothing);
       expect(find.byType(AccountButton), findsOneWidget);
     });
+
+    testWidgets('AppShell renders with zero overflow at short-wide 900x380 with textScale 1.5', (
+      tester,
+    ) async {
+      final prefs = await _initPrefs({
+        PrefKeys.guestMode: true,
+        PrefKeys.lastLocation: Routes.play,
+        PrefKeys.locale: 'en',
+        PrefKeys.textScale: 1.5,
+      });
+
+      _setSurface(tester, const Size(900, 380));
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            firebaseAuthProvider.overrideWithValue(_FakeAuth()),
+            userRepositoryProvider.overrideWithValue(_FakeRepo()),
+          ],
+          child: const MathingApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(
+        find.ancestor(
+          of: find.byType(NavigationRail),
+          matching: find.byType(SingleChildScrollView),
+        ),
+        findsWidgets,
+      );
+    });
   });
 
   group('Guest mode pages & GamePage layout', () {
@@ -347,7 +533,7 @@ void main() {
       }
     });
 
-    testWidgets('GamePage renders with AccountButton and 0 overflow at 390x844, 1280x800, and textScale 1.5', (
+    testWidgets('GamePage renders with AccountButton and 0 overflow at 390x844, 900x480, 1280x800, and textScale 1.5', (
       tester,
     ) async {
       final prefs = await _initPrefs({
@@ -355,7 +541,11 @@ void main() {
         PrefKeys.textScale: 1.5,
       });
 
-      for (final size in const [Size(390, 844), Size(1280, 800)]) {
+      for (final size in const [
+        Size(390, 844),
+        Size(900, 480),
+        Size(1280, 800),
+      ]) {
         _setSurface(tester, size);
         await tester.pumpWidget(
           ProviderScope(
@@ -385,7 +575,98 @@ void main() {
         expect(find.byType(AccountButton), findsOneWidget);
         expect(find.byType(PlateEditor), findsOneWidget);
         expect(find.byType(AmmoBelt), findsOneWidget);
+        expect(find.byType(ZombieScene), findsOneWidget);
+
+        final l = lookupAppLocalizations(const Locale('pt'));
+        expect(find.text(l.fire), findsOneWidget);
+
+        if (size.width >= 760) {
+          // 2-column side-by-side layout: PlateEditor sits to the right of ZombieScene.
+          expect(
+            tester.getTopLeft(find.byType(PlateEditor)).dx,
+            greaterThan(tester.getCenter(find.byType(ZombieScene)).dx),
+          );
+        }
       }
+    });
+
+    testWidgets('SettingsPage renders with zero overflow at 1280x800 and 390x844 with textScale 1.5 and Source Code Pro', (
+      tester,
+    ) async {
+      final prefs = await _initPrefs({
+        PrefKeys.guestMode: true,
+        PrefKeys.textScale: 1.5,
+        PrefKeys.fontFamily: 'Source Code Pro',
+      });
+      const settings = AppSettings(
+        fontFamily: 'Source Code Pro',
+        textScale: 1.5,
+      );
+      final theme = buildTheme(settings, Brightness.light);
+
+      for (final size in const [Size(1280, 800), Size(390, 844)]) {
+        _setSurface(tester, size);
+        await tester.pumpWidget(
+          _wrapPage(
+            const SettingsPage(),
+            prefs,
+            textScale: 1.5,
+            theme: theme,
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        expect(find.byType(SettingsPage), findsOneWidget);
+      }
+    });
+
+    testWidgets('HistoryPage renders SolveRecord across all 23 locales and at 390x844 with textScale 1.5', (
+      tester,
+    ) async {
+      final prefs = await _initPrefs({PrefKeys.guestMode: true});
+      final store = LocalGuestStore(prefs);
+      await store.recordSolve(
+        SolveRecord(
+          level: Difficulty.intermediate,
+          plate: '8131',
+          expression: 's(8+1)=3**1',
+          latex: r'\sqrt{8 + 1} = 3^{1}',
+          points: 25,
+          usedHint: false,
+          solvedAt: DateTime(2026, 5, 1, 12, 0),
+        ),
+        streak: 1,
+      );
+
+      // All 23 locales including jv, ar, pa, ur.
+      _setSurface(tester, const Size(900, 800));
+      for (final lang in supportedLanguages) {
+        await tester.pumpWidget(
+          _wrapPage(const HistoryPage(), prefs, locale: lang.code),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: 'HistoryPage threw or overflowed for locale ${lang.code}',
+        );
+        expect(find.text('8 1 3 1'), findsOneWidget);
+      }
+
+      // Narrow mobile viewport 390x844 with textScale 1.5 and wrapped filter chips.
+      _setSurface(tester, const Size(390, 844));
+      await tester.pumpWidget(
+        _wrapPage(const HistoryPage(), prefs, textScale: 1.5),
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('8 1 3 1'), findsOneWidget);
+
+      final chipYs = tester
+          .widgetList<ChoiceChip>(find.byType(ChoiceChip))
+          .map((chip) => tester.getTopLeft(find.byWidget(chip)).dy)
+          .toSet();
+      expect(chipYs.length, greaterThan(1));
     });
   });
 }

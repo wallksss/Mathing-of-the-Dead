@@ -75,7 +75,7 @@ class LocalGuestStore {
     required int streak,
   }) async {
     final solved = await solvedPlates(record.level);
-    solved.add(record.plate);
+    final isNew = solved.add(record.plate);
     await _prefs.setString(
       PrefKeys.guestSolved(record.level.name),
       jsonEncode(solved.toList()),
@@ -100,15 +100,17 @@ class LocalGuestStore {
     await _prefs.setString(PrefKeys.guestRecords, jsonEncode(records));
 
     final profile = _readProfileMap();
-    final byLevel = Map<String, dynamic>.from(
-      (profile['solvedByLevel'] as Map?) ?? const <String, dynamic>{},
-    );
-    byLevel[record.level.name] =
-        ((byLevel[record.level.name] as num?)?.toInt() ?? 0) + 1;
-    profile['score'] =
-        ((profile['score'] as num?)?.toInt() ?? 0) + record.points;
-    profile['solved'] = ((profile['solved'] as num?)?.toInt() ?? 0) + 1;
-    profile['solvedByLevel'] = byLevel;
+    if (isNew) {
+      final byLevel = Map<String, dynamic>.from(
+        (profile['solvedByLevel'] as Map?) ?? const <String, dynamic>{},
+      );
+      byLevel[record.level.name] =
+          ((byLevel[record.level.name] as num?)?.toInt() ?? 0) + 1;
+      profile['score'] =
+          ((profile['score'] as num?)?.toInt() ?? 0) + record.points;
+      profile['solved'] = ((profile['solved'] as num?)?.toInt() ?? 0) + 1;
+      profile['solvedByLevel'] = byLevel;
+    }
     final bestStreak = (profile['bestStreak'] as num?)?.toInt() ?? 0;
     if (streak > bestStreak) {
       profile['bestStreak'] = streak;

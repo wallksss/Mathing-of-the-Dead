@@ -80,6 +80,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       }
       ref.read(guestModeProvider.notifier).exit();
     } catch (e) {
+      if (e is FirebaseAuthException &&
+          (e.code == 'popup-closed-by-user' ||
+              e.code == 'cancelled-popup-request')) {
+        return;
+      }
       if (mounted) {
         setState(() => _error = _mapAuthError(l, e));
       }
@@ -112,6 +117,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         ).showSnackBar(SnackBar(content: Text(l.resetPasswordSent)));
       }
     } catch (e) {
+      if (e is FirebaseAuthException &&
+          (e.code == 'popup-closed-by-user' ||
+              e.code == 'cancelled-popup-request')) {
+        return;
+      }
       if (mounted) {
         setState(() => _error = _mapAuthError(l, e));
       }
@@ -137,6 +147,11 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       }
       ref.read(guestModeProvider.notifier).exit();
     } catch (e) {
+      if (e is FirebaseAuthException &&
+          (e.code == 'popup-closed-by-user' ||
+              e.code == 'cancelled-popup-request')) {
+        return;
+      }
       if (mounted) {
         setState(() => _error = _mapAuthError(l, e));
       }
@@ -161,23 +176,32 @@ class _LoginPageState extends ConsumerState<LoginPage> {
         Card(
           margin: EdgeInsets.zero,
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: const EdgeInsets.all(20),
             child: Form(
               key: _formKey,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   SegmentedButton<_AuthMode>(
+                    showSelectedIcon: false,
                     segments: [
                       ButtonSegment(
                         value: _AuthMode.signIn,
                         icon: const Icon(Icons.login_rounded),
-                        label: Text(l.signIn),
+                        label: Text(
+                          l.signIn,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                       ButtonSegment(
                         value: _AuthMode.register,
                         icon: const Icon(Icons.person_add_alt_1_rounded),
-                        label: Text(l.createAccount),
+                        label: Text(
+                          l.createAccount,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                     selected: {_mode},
@@ -189,7 +213,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                             _info = null;
                           }),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   Text(
                     l.signInSubtitle,
                     textAlign: TextAlign.center,
@@ -197,7 +221,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       color: scheme.onSurfaceVariant,
                     ),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 14),
                   TextFormField(
                     controller: _emailCtrl,
                     enabled: !_busy,
@@ -217,7 +241,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       return null;
                     },
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 10),
                   TextFormField(
                     controller: _passwordCtrl,
                     enabled: !_busy,
@@ -256,7 +280,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     },
                   ),
                   if (_mode == _AuthMode.register) ...[
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     TextFormField(
                       controller: _confirmCtrl,
                       enabled: !_busy,
@@ -298,7 +322,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       ),
                     )
                   else
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
                   if (_error != null) ...[
                     Container(
                       padding: const EdgeInsets.all(12),
@@ -344,7 +368,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                                 : l.createAccount,
                           ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   Row(
                     children: [
                       const Expanded(child: Divider()),
@@ -360,13 +384,13 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       const Expanded(child: Divider()),
                     ],
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 12),
                   OutlinedButton.icon(
                     onPressed: _busy ? null : _signInWithGoogle,
                     icon: const _GoogleBadge(),
                     label: Text(l.signInWithGoogle),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 8),
                   FilledButton.tonalIcon(
                     onPressed: _busy ? null : _continueAsGuest,
                     icon: const Icon(Icons.sports_esports_rounded),
@@ -377,15 +401,15 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             ),
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
         Text(
           l.language,
           textAlign: TextAlign.center,
           style: theme.textTheme.labelLarge,
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 6),
         const LanguagePicker(compact: true),
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
         const _GroupMembersCard(),
       ],
     );
@@ -404,7 +428,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   Expanded(
                     flex: 6,
                     child: SingleChildScrollView(
-                      padding: const EdgeInsets.all(32),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 28,
+                        vertical: 16,
+                      ),
                       child: Center(
                         child: ConstrainedBox(
                           constraints: const BoxConstraints(maxWidth: 520),
@@ -550,7 +577,7 @@ class _GroupMembersCard extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Column(
           children: [
             Row(
@@ -561,13 +588,13 @@ class _GroupMembersCard extends StatelessWidget {
                 Text(l.developedBy, style: theme.textTheme.titleSmall),
               ],
             ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             for (final (i, member) in AppConfig.groupMembers.indexed)
               Text(
                 l.groupMember(i + 1, member),
                 textAlign: TextAlign.center,
               ),
-            const SizedBox(height: 8),
+            const SizedBox(height: 6),
             Text(
               l.professorCredit,
               textAlign: TextAlign.center,

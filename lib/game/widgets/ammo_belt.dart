@@ -1,3 +1,4 @@
+import 'package:flutter_math_fork/flutter_math.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../l10n/generated/app_localizations.dart';
@@ -45,6 +46,7 @@ class AmmoBelt extends StatelessWidget {
     required this.onPressed,
     this.onDragChanged,
     this.enabled = true,
+    this.compact = false,
   });
 
   final Difficulty level;
@@ -52,6 +54,7 @@ class AmmoBelt extends StatelessWidget {
   final ValueChanged<OpButton> onPressed;
   final ValueChanged<bool>? onDragChanged;
   final bool enabled;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
@@ -59,31 +62,38 @@ class AmmoBelt extends StatelessWidget {
         .where((b) => level.buttons.contains(b))
         .toList();
     final scheme = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: scheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: scheme.outlineVariant),
-      ),
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        spacing: 8,
-        runSpacing: 8,
-        children: [
-          for (final b in buttons)
-            _Cartridge(
-              key: buttonKeys.putIfAbsent(
-                b,
-                () => GlobalKey(debugLabel: b.name),
-              ),
-              button: b,
-              enabled: enabled,
-              onTap: () => onPressed(b),
-              onDragChanged: onDragChanged,
-            ),
-        ],
-      ),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isCompact = compact || constraints.maxWidth < 460;
+        final spacing = isCompact ? 6.0 : 8.0;
+        return Container(
+          padding: EdgeInsets.all(isCompact ? 8 : 10),
+          decoration: BoxDecoration(
+            color: scheme.surfaceContainerHigh,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: scheme.outlineVariant),
+          ),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: spacing,
+            runSpacing: spacing,
+            children: [
+              for (final b in buttons)
+                _Cartridge(
+                  key: buttonKeys.putIfAbsent(
+                    b,
+                    () => GlobalKey(debugLabel: b.name),
+                  ),
+                  button: b,
+                  enabled: enabled,
+                  compact: isCompact,
+                  onTap: () => onPressed(b),
+                  onDragChanged: onDragChanged,
+                ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -93,12 +103,14 @@ class _Cartridge extends StatelessWidget {
     super.key,
     required this.button,
     required this.enabled,
+    required this.compact,
     required this.onTap,
     this.onDragChanged,
   });
 
   final OpButton button;
   final bool enabled;
+  final bool compact;
   final VoidCallback onTap;
   final ValueChanged<bool>? onDragChanged;
 
@@ -106,7 +118,7 @@ class _Cartridge extends StatelessWidget {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
     return Tooltip(
-      message: '${opButtonName(l, button)}  ⌨ ${opButtonShortcut(button)}',
+      message: '${opButtonName(l, button)} [${opButtonShortcut(button)}]',
       child: Draggable<OpDragData>(
         data: OpDragData.button(button),
         maxSimultaneousDrags: enabled ? 1 : 0,
@@ -122,6 +134,7 @@ class _Cartridge extends StatelessWidget {
               child: _CartridgeFace(
                 button: button,
                 enabled: true,
+                compact: compact,
                 elevated: true,
               ),
             ),
@@ -129,14 +142,22 @@ class _Cartridge extends StatelessWidget {
         ),
         childWhenDragging: Opacity(
           opacity: 0.35,
-          child: _CartridgeFace(button: button, enabled: enabled),
+          child: _CartridgeFace(
+            button: button,
+            enabled: enabled,
+            compact: compact,
+          ),
         ),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
             onTap: enabled ? onTap : null,
             borderRadius: BorderRadius.circular(14),
-            child: _CartridgeFace(button: button, enabled: enabled),
+            child: _CartridgeFace(
+              button: button,
+              enabled: enabled,
+              compact: compact,
+            ),
           ),
         ),
       ),
@@ -144,15 +165,25 @@ class _Cartridge extends StatelessWidget {
   }
 }
 
+String? _buttonTex(OpButton b) => switch (b) {
+  OpButton.cbrt => r'\sqrt[3]{\phantom{x}}',
+  OpButton.power => r'x^y',
+  OpButton.floor => r'\lfloor x \rfloor',
+  OpButton.ceil => r'\lceil x \rceil',
+  _ => null,
+};
+
 class _CartridgeFace extends StatelessWidget {
   const _CartridgeFace({
     required this.button,
     required this.enabled,
+    required this.compact,
     this.elevated = false,
   });
 
   final OpButton button;
   final bool enabled;
+  final bool compact;
   final bool elevated;
 
   @override
@@ -163,9 +194,20 @@ class _CartridgeFace extends StatelessWidget {
     final fg = isEquals
         ? scheme.onTertiaryContainer
         : scheme.onSecondaryContainer;
+    final labelColor = enabled ? fg : fg.withValues(alpha: 0.4);
+    final labelSize = compact ? 19.0 : 22.0;
+    final tex = _buttonTex(button);
+    final fallback = Text(
+      button.label,
+      style: TextStyle(
+        fontSize: labelSize,
+        fontWeight: FontWeight.w700,
+        color: labelColor,
+      ),
+    );
     return Ink(
-      width: 58,
-      height: 54,
+      width: compact ? 50 : 58,
+      height: compact ? 46 : 54,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
         gradient: LinearGradient(
@@ -187,14 +229,26 @@ class _CartridgeFace extends StatelessWidget {
       child: Stack(
         children: [
           Center(
-            child: Text(
-              button.label,
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w700,
-                color: enabled ? fg : fg.withValues(alpha: 0.4),
-              ),
-            ),
+            child: tex == null
+                ? fallback
+                : Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Math.tex(
+                          tex,
+                          textStyle: TextStyle(
+                            fontSize: labelSize * 0.9,
+                            fontWeight: FontWeight.w700,
+                            color: labelColor,
+                          ),
+                          onErrorFallback: (_) => fallback,
+                        ),
+                      ),
+                    ),
+                  ),
           ),
           Positioned(
             right: 5,
@@ -202,7 +256,7 @@ class _CartridgeFace extends StatelessWidget {
             child: Text(
               opButtonShortcut(button),
               style: TextStyle(
-                fontSize: 9,
+                fontSize: compact ? 8.5 : 9,
                 color: fg.withValues(alpha: 0.6),
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),

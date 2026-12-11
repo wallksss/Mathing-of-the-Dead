@@ -119,8 +119,8 @@
   "opCbrt": "Radice cubica",
   "opFactorial": "Fattoriale",
   "opAbs": "Valore assoluto",
-  "opFloor": "Floor",
-  "opCeil": "Ceiling",
+  "opFloor": "Parte intera inferiore",
+  "opCeil": "Parte intera superiore",
   "opEquals": "Segno di uguale",
 
   "rankingTitle": "Albo dei Sopravvissuti",

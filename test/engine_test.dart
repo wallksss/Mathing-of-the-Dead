@@ -62,6 +62,7 @@ void main() {
     test('LaTeX rendering', () {
       final r = check('s(8+1)=3**1');
       expect(r.equation!.toLatex(), r'\sqrt{8 + 1} = 3^{1}');
+      expect(plateToLatex(tokensFromPlain('8/')), '8 /');
       expect(plateToLatex(tokensFromPlain('8/2=4')), '8 / 2 = 4');
       expect(
         plateToLatex(tokensFromPlain('(8+2)/5=2')),

@@ -123,27 +123,28 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                 ),
               ),
             ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Row(
-              children: [
-                ChoiceChip(
-                  label: Text(l.allLevels),
-                  selected: _filter == null,
-                  onSelected: (_) => setState(() => _filter = null),
-                ),
-                for (final d in Difficulty.values)
-                  Padding(
-                    padding: const EdgeInsets.only(left: 8),
-                    child: ChoiceChip(
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            child: Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  ChoiceChip(
+                    label: Text(l.allLevels),
+                    selected: _filter == null,
+                    onSelected: (_) => setState(() => _filter = null),
+                  ),
+                  for (final d in Difficulty.values)
+                    ChoiceChip(
                       avatar: Icon(levelIcon(d), size: 18),
                       label: Text(levelName(l, d)),
                       selected: _filter == d,
                       onSelected: (_) => setState(() => _filter = d),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
           Expanded(
@@ -173,11 +174,16 @@ class _HistoryPageState extends ConsumerState<HistoryPage> {
                       1,
                       3,
                     );
+                    final textScale =
+                        (MediaQuery.textScalerOf(context).scale(16) / 16).clamp(
+                          1.0,
+                          1.5,
+                        );
                     return GridView.builder(
                       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: columns,
-                        mainAxisExtent: 150,
+                        mainAxisExtent: 156 * textScale,
                         crossAxisSpacing: 12,
                         mainAxisSpacing: 12,
                       ),
@@ -208,11 +214,15 @@ class _RecordCard extends StatelessWidget {
     final scheme = theme.colorScheme;
     final locale = Localizations.localeOf(context).languageCode;
     final dateLocale = DateFormat.localeExists(locale) ? locale : 'en';
-    final date = record.solvedAt == null
-        ? ''
-        : DateFormat.yMMMd(
-            dateLocale,
-          ).add_Hm().format(record.solvedAt!.toLocal());
+    final solvedAt = record.solvedAt?.toLocal();
+    var date = '';
+    if (solvedAt != null) {
+      try {
+        date = DateFormat.yMMMd(dateLocale).add_Hm().format(solvedAt);
+      } catch (_) {
+        date = DateFormat.yMMMd('en').add_Hm().format(solvedAt);
+      }
+    }
     return Card(
       margin: EdgeInsets.zero,
       child: Padding(
@@ -220,9 +230,11 @@ class _RecordCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Directionality(
+            LayoutBuilder(
+              builder: (context, constraints) {
+                final textScale =
+                    MediaQuery.textScalerOf(context).scale(16) / 16;
+                final plateBadge = Directionality(
                   textDirection: TextDirection.ltr,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
@@ -245,25 +257,65 @@ class _RecordCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                ),
-                const SizedBox(width: 8),
-                Icon(levelIcon(record.level), size: 18, color: scheme.primary),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    levelName(l, record.level),
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelLarge,
-                  ),
-                ),
-                Text(
+                );
+                final pointsText = Text(
                   l.pointsShort(record.points),
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: scheme.primary,
                     fontWeight: FontWeight.w800,
                   ),
-                ),
-              ],
+                );
+                if (constraints.maxWidth / textScale < 260) {
+                  return Wrap(
+                    spacing: 8,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      plateBadge,
+                      Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            levelIcon(record.level),
+                            size: 18,
+                            color: scheme.primary,
+                          ),
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              levelName(l, record.level),
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.labelLarge,
+                            ),
+                          ),
+                        ],
+                      ),
+                      pointsText,
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    plateBadge,
+                    const SizedBox(width: 8),
+                    Icon(
+                      levelIcon(record.level),
+                      size: 18,
+                      color: scheme.primary,
+                    ),
+                    const SizedBox(width: 4),
+                    Expanded(
+                      child: Text(
+                        levelName(l, record.level),
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelLarge,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    pointsText,
+                  ],
+                );
+              },
             ),
             Expanded(
               child: Center(child: MathView(record.latex, fontSize: 22)),

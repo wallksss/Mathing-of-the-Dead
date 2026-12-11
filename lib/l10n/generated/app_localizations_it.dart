@@ -418,10 +418,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get opAbs => 'Valore assoluto';
 
   @override
-  String get opFloor => 'Floor';
+  String get opFloor => 'Parte intera inferiore';
 
   @override
-  String get opCeil => 'Ceiling';
+  String get opCeil => 'Parte intera superiore';
 
   @override
   String get opEquals => 'Segno di uguale';

@@ -418,10 +418,10 @@ class AppLocalizationsJv extends AppLocalizations {
   String get opAbs => 'Nilai mutlak';
 
   @override
-  String get opFloor => 'Floor';
+  String get opFloor => 'Pambunderan mangisor';
 
   @override
-  String get opCeil => 'Ceiling';
+  String get opCeil => 'Pambunderan mandhuwur';
 
   @override
   String get opEquals => 'Tanda padha karo';

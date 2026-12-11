@@ -491,8 +491,10 @@ class GameController extends Notifier<GameState?> {
             .read(userRepositoryProvider)
             .recordSolve(uid, record, streak: streak);
       }
+      if (!ref.mounted) return;
       ref.read(dataVersionProvider.notifier).bump();
     } catch (e) {
+      if (!ref.mounted) return;
       if (state != null) {
         state = _s.copyWith(event: SaveFailedEvent('$e'));
       }
@@ -534,7 +536,7 @@ class GameController extends Notifier<GameState?> {
             }
           })
           .catchError((Object e) {
-            if (state != null) {
+            if (ref.mounted && state != null) {
               state = _s.copyWith(event: SaveFailedEvent('$e'));
             }
           });

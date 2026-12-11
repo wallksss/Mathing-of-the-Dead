@@ -83,7 +83,7 @@ class _Section extends StatelessWidget {
               children: [
                 Icon(icon, color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
-                Text(title, style: theme.textTheme.titleLarge),
+                Expanded(child: Text(title, style: theme.textTheme.titleLarge)),
               ],
             ),
             const SizedBox(height: 8),
@@ -130,21 +130,34 @@ class _AppearanceSection extends ConsumerWidget {
       children: [
         _Label(l.themeMode),
         SegmentedButton<ThemeMode>(
+          showSelectedIcon: false,
           segments: [
             ButtonSegment(
               value: ThemeMode.system,
               icon: const Icon(Icons.brightness_auto_rounded),
-              label: Text(l.themeSystem),
+              label: Text(
+                l.themeSystem,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             ButtonSegment(
               value: ThemeMode.light,
               icon: const Icon(Icons.light_mode_rounded),
-              label: Text(l.themeLight),
+              label: Text(
+                l.themeLight,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
             ButtonSegment(
               value: ThemeMode.dark,
               icon: const Icon(Icons.dark_mode_rounded),
-              label: Text(l.themeDark),
+              label: Text(
+                l.themeDark,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ],
           selected: {s.themeMode},
@@ -282,32 +295,20 @@ class _CustomColor extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                children: [
-                  SizedBox(width: 90, child: Text(l.hue)),
-                  Expanded(
-                    child: Slider(
-                      value: hsv.hue,
-                      max: 360,
-                      onChanged: (v) =>
-                          onChanged(hsv.withHue(v).withValue(0.8).toColor()),
-                    ),
-                  ),
-                ],
+              Text(l.hue),
+              Slider(
+                value: hsv.hue,
+                max: 360,
+                onChanged: (v) =>
+                    onChanged(hsv.withHue(v).withValue(0.8).toColor()),
               ),
-              Row(
-                children: [
-                  SizedBox(width: 90, child: Text(l.saturation)),
-                  Expanded(
-                    child: Slider(
-                      value: hsv.saturation,
-                      onChanged: (v) => onChanged(
-                        hsv.withSaturation(v).withValue(0.8).toColor(),
-                      ),
-                    ),
-                  ),
-                ],
+              Text(l.saturation),
+              Slider(
+                value: hsv.saturation,
+                onChanged: (v) =>
+                    onChanged(hsv.withSaturation(v).withValue(0.8).toColor()),
               ),
             ],
           ),
@@ -343,13 +344,38 @@ class _GameSection extends ConsumerWidget {
         SegmentedButton<ZombieSpeed>(
           showSelectedIcon: false,
           segments: [
-            ButtonSegment(value: ZombieSpeed.off, label: Text(l.speedOff)),
-            ButtonSegment(value: ZombieSpeed.slow, label: Text(l.speedSlow)),
+            ButtonSegment(
+              value: ZombieSpeed.off,
+              label: Text(
+                l.speedOff,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            ButtonSegment(
+              value: ZombieSpeed.slow,
+              label: Text(
+                l.speedSlow,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
             ButtonSegment(
               value: ZombieSpeed.normal,
-              label: Text(l.speedNormal),
+              label: Text(
+                l.speedNormal,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-            ButtonSegment(value: ZombieSpeed.fast, label: Text(l.speedFast)),
+            ButtonSegment(
+              value: ZombieSpeed.fast,
+              label: Text(
+                l.speedFast,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
           ],
           selected: {s.zombieSpeed},
           onSelectionChanged: (v) => c.setZombieSpeed(v.first),
@@ -360,7 +386,10 @@ class _GameSection extends ConsumerWidget {
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
-            onPressed: c.reset,
+            onPressed: () {
+              FocusManager.instance.primaryFocus?.unfocus();
+              c.reset();
+            },
             icon: const Icon(Icons.restart_alt_rounded),
             label: Text(l.resetSettings),
           ),

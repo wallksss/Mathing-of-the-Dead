@@ -59,6 +59,7 @@ class _GamePageState extends ConsumerState<GamePage> {
           .read(localGuestStoreProvider)
           .solvedPlates(widget.level);
     }
+    if (!mounted) return solved;
     ref
         .read(gameControllerProvider.notifier)
         .start(widget.level, solved, user?.uid);
@@ -401,27 +402,30 @@ class _GameViewState extends ConsumerState<_GameView> {
       },
     );
 
-    final controls = _Controls(
-      state: s,
-      tokenKeys: _tokenKeys,
-      buttonKeys: _buttonKeys,
-      shakeSerial: _shakeSerial,
-      isDragging: _isDragging,
-      onGapTap: (i) {
-        _c.setCursor(i);
-        _focus.requestFocus();
-      },
-      onOperatorTap: _removeOperator,
-      onButtonDropped: _dropButton,
-      onTokenMoved: _moveToken,
-      onOperatorDragRemoved: _removeDraggedOperator,
-      onDragChanged: _setDragging,
-      onButton: _press,
-      onFire: _fire,
-      onClear: _clear,
-      onSkip: _skip,
-      onHint: _hint,
-    );
+    Widget buildControls({required bool compact, required bool narrow}) =>
+        _Controls(
+          state: s,
+          tokenKeys: _tokenKeys,
+          buttonKeys: _buttonKeys,
+          shakeSerial: _shakeSerial,
+          isDragging: _isDragging,
+          compact: compact,
+          narrow: narrow,
+          onGapTap: (i) {
+            _c.setCursor(i);
+            _focus.requestFocus();
+          },
+          onOperatorTap: _removeOperator,
+          onButtonDropped: _dropButton,
+          onTokenMoved: _moveToken,
+          onOperatorDragRemoved: _removeDraggedOperator,
+          onDragChanged: _setDragging,
+          onButton: _press,
+          onFire: _fire,
+          onClear: _clear,
+          onSkip: _skip,
+          onHint: _hint,
+        );
 
     return Focus(
       focusNode: _focus,
@@ -439,7 +443,7 @@ class _GameViewState extends ConsumerState<_GameView> {
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, constraints) {
-                      if (constraints.maxWidth >= 920) {
+                      if (constraints.maxWidth >= 760) {
                         return Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
@@ -469,7 +473,10 @@ class _GameViewState extends ConsumerState<_GameView> {
                                     constraints: const BoxConstraints(
                                       maxWidth: 720,
                                     ),
-                                    child: controls,
+                                    child: buildControls(
+                                      compact: false,
+                                      narrow: false,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -477,20 +484,29 @@ class _GameViewState extends ConsumerState<_GameView> {
                           ],
                         );
                       }
-                      final sceneHeight = (constraints.maxHeight * 0.36).clamp(
-                        150.0,
-                        340.0,
+                      final compact =
+                          constraints.maxWidth < 460 ||
+                          constraints.maxHeight < 760;
+                      final narrow = constraints.maxWidth < 600;
+                      final sceneHeight = (constraints.maxHeight * 0.22).clamp(
+                        110.0,
+                        185.0,
                       );
                       return SingleChildScrollView(
-                        padding: const EdgeInsets.fromLTRB(12, 4, 12, 24),
+                        padding: EdgeInsets.fromLTRB(
+                          compact ? 10 : 12,
+                          4,
+                          compact ? 10 : 12,
+                          compact ? 12 : 24,
+                        ),
                         child: Center(
                           child: ConstrainedBox(
                             constraints: const BoxConstraints(maxWidth: 720),
                             child: Column(
                               children: [
                                 SizedBox(height: sceneHeight, child: scene),
-                                const SizedBox(height: 12),
-                                controls,
+                                SizedBox(height: compact ? 6 : 12),
+                                buildControls(compact: compact, narrow: narrow),
                               ],
                             ),
                           ),
@@ -819,6 +835,8 @@ class _Controls extends StatelessWidget {
     required this.buttonKeys,
     required this.shakeSerial,
     required this.isDragging,
+    required this.compact,
+    required this.narrow,
     required this.onGapTap,
     required this.onOperatorTap,
     required this.onButtonDropped,
@@ -837,6 +855,8 @@ class _Controls extends StatelessWidget {
   final Map<OpButton, GlobalKey> buttonKeys;
   final int shakeSerial;
   final bool isDragging;
+  final bool compact;
+  final bool narrow;
   final ValueChanged<int> onGapTap;
   final ValueChanged<OpToken> onOperatorTap;
   final void Function(OpButton button, int gapIndex) onButtonDropped;
@@ -856,6 +876,9 @@ class _Controls extends StatelessWidget {
     final theme = Theme.of(context);
     final blocked = state.gameOver || state.allSolved;
     final error = state.error;
+    final actionButtonStyle = compact
+        ? OutlinedButton.styleFrom(visualDensity: VisualDensity.compact)
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -865,7 +888,7 @@ class _Controls extends StatelessWidget {
             color: scheme.onSurfaceVariant,
           ),
         ),
-        const SizedBox(height: 6),
+        SizedBox(height: compact ? 4 : 6),
         PlateEditor(
           tokens: state.tokens,
           cursor: state.cursor,
@@ -875,6 +898,7 @@ class _Controls extends StatelessWidget {
           shakeSerial: shakeSerial,
           isDragging: isDragging,
           enabled: !blocked,
+          compact: compact,
           onGapTap: onGapTap,
           onOperatorTap: onOperatorTap,
           onButtonDropped: onButtonDropped,
@@ -882,12 +906,14 @@ class _Controls extends StatelessWidget {
           onOperatorDragRemoved: onOperatorDragRemoved,
           onDragChanged: onDragChanged,
         ),
-        const SizedBox(height: 10),
+        SizedBox(height: compact ? 6 : 10),
         // LaTeX rendering right below the equation being built.
         Card(
           margin: EdgeInsets.zero,
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+            padding: compact
+                ? const EdgeInsets.fromLTRB(12, 6, 12, 8)
+                : const EdgeInsets.fromLTRB(16, 8, 16, 12),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -910,8 +936,8 @@ class _Controls extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                Center(child: MathView(state.latex, fontSize: 26)),
+                SizedBox(height: compact ? 4 : 6),
+                Center(child: MathView(state.latex, fontSize: compact ? 22 : 26)),
               ],
             ),
           ),
@@ -920,8 +946,8 @@ class _Controls extends StatelessWidget {
           duration: const Duration(milliseconds: 200),
           child: error == null
               ? Padding(
-                  padding: const EdgeInsets.symmetric(
-                    vertical: 8,
+                  padding: EdgeInsets.symmetric(
+                    vertical: compact ? 4 : 8,
                     horizontal: 4,
                   ),
                   child: Text(
@@ -934,8 +960,8 @@ class _Controls extends StatelessWidget {
                   ),
                 )
               : Container(
-                  margin: const EdgeInsets.symmetric(vertical: 8),
-                  padding: const EdgeInsets.all(10),
+                  margin: EdgeInsets.symmetric(vertical: compact ? 4 : 8),
+                  padding: EdgeInsets.all(compact ? 8 : 10),
                   decoration: BoxDecoration(
                     color: scheme.errorContainer,
                     borderRadius: BorderRadius.circular(12),
@@ -962,29 +988,33 @@ class _Controls extends StatelessWidget {
             level: state.level,
             buttonKeys: buttonKeys,
             enabled: !blocked,
+            compact: compact,
             onPressed: onButton,
             onDragChanged: onDragChanged,
           ),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: compact ? 8 : 12),
         ExcludeFocus(
           child: Wrap(
             alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
+            spacing: compact ? 6 : 8,
+            runSpacing: compact ? 6 : 8,
             children: [
               OutlinedButton.icon(
                 onPressed: blocked ? null : onClear,
+                style: actionButtonStyle,
                 icon: const Icon(Icons.cleaning_services_rounded),
-                label: Text('${l.clear} (Esc)'),
+                label: Text(narrow ? l.clear : '${l.clear} (Esc)'),
               ),
               OutlinedButton.icon(
                 onPressed: blocked ? null : onHint,
+                style: actionButtonStyle,
                 icon: const Icon(Icons.lightbulb_outline_rounded),
                 label: Text(l.hint),
               ),
               OutlinedButton.icon(
                 onPressed: blocked ? null : onSkip,
+                style: actionButtonStyle,
                 icon: const Icon(Icons.skip_next_rounded),
                 label: Text(l.skip),
               ),
@@ -995,6 +1025,7 @@ class _Controls extends StatelessWidget {
                   style: FilledButton.styleFrom(
                     backgroundColor: scheme.error,
                     foregroundColor: scheme.onError,
+                    visualDensity: compact ? VisualDensity.compact : null,
                   ),
                   icon: const Icon(Icons.gps_fixed_rounded),
                   label: Text(l.fire),
