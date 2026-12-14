@@ -1,5 +1,10 @@
 {
   "@@locale": "ar",
+  "numberDifficultyTitle": "صعوبة الرقم",
+  "numberDifficultyAny": "أي",
+  "numberDifficultyVeryHard": "صعب جدًا",
+  "numberDifficultyBrutal": "بالغ الصعوبة",
+  "noPlatesForDifficulty": "لا توجد لوحات غير محلولة بهذه الصعوبة على هذا المستوى. اختر تركيبة أخرى.",
   "appTitle": "Mathing of the Dead",
   "tagline": "حوّل لوحة كل زومبي إلى معادلة صحيحة قبل أن يصل إليك.",
   "developedBy": "تطوير",

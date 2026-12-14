@@ -1,5 +1,10 @@
 {
   "@@locale": "en",
+  "numberDifficultyTitle": "Number difficulty",
+  "numberDifficultyAny": "Any",
+  "numberDifficultyVeryHard": "Very hard",
+  "numberDifficultyBrutal": "Brutal",
+  "noPlatesForDifficulty": "No unsolved plate with this number difficulty at this tool level. Pick another combination.",
   "appTitle": "Mathing of the Dead",
   "tagline": "Turn each zombie’s licence plate into a true equation before it reaches you.",
   "developedBy": "Developed by",

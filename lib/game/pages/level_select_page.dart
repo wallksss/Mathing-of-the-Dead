@@ -12,6 +12,7 @@ import '../../routing/router.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import '../engine/difficulty.dart';
+import '../engine/number_difficulty.dart';
 import '../widgets/ammo_belt.dart';
 
 /// Home page: player stats (Firestore or local guest store) and the four levels.
@@ -24,6 +25,7 @@ class LevelSelectPage extends ConsumerStatefulWidget {
 
 class _LevelSelectPageState extends ConsumerState<LevelSelectPage> {
   late Future<PlayerProfile> _future = _load();
+  NumberDifficulty? _numberDifficulty;
 
   Future<PlayerProfile> _load() {
     final user = ref.read(currentUserProvider);
@@ -81,6 +83,16 @@ class _LevelSelectPageState extends ConsumerState<LevelSelectPage> {
                     ),
                   ),
                   SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+                    sliver: SliverToBoxAdapter(
+                      child: _NumberDifficultySelector(
+                        selected: _numberDifficulty,
+                        onChanged: (value) =>
+                            setState(() => _numberDifficulty = value),
+                      ),
+                    ),
+                  ),
+                  SliverPadding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
                     sliver: SliverLayoutBuilder(
                       builder: (context, constraints) {
@@ -101,6 +113,7 @@ class _LevelSelectPageState extends ConsumerState<LevelSelectPage> {
                             (context, i) => _LevelCard(
                               level: Difficulty.values[i],
                               solved: profile.solvedAt(Difficulty.values[i]),
+                              numberDifficulty: _numberDifficulty,
                             ),
                             childCount: Difficulty.values.length,
                           ),
@@ -275,11 +288,63 @@ class _Header extends StatelessWidget {
   }
 }
 
+class _NumberDifficultySelector extends StatelessWidget {
+  const _NumberDifficultySelector({
+    required this.selected,
+    required this.onChanged,
+  });
+
+  final NumberDifficulty? selected;
+  final ValueChanged<NumberDifficulty?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final entries = <(NumberDifficulty?, String)>[
+      (null, l.numberDifficultyAny),
+      for (final d in NumberDifficulty.values)
+        (d, numberDifficultyName(l, d)),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          l.numberDifficultyTitle,
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (final (value, label) in entries)
+              ChoiceChip(
+                label: Text(label),
+                selected: selected == value,
+                selectedColor: scheme.secondaryContainer,
+                onSelected: (_) => onChanged(value),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 class _LevelCard extends StatelessWidget {
-  const _LevelCard({required this.level, required this.solved});
+  const _LevelCard({
+    required this.level,
+    required this.solved,
+    required this.numberDifficulty,
+  });
 
   final Difficulty level;
   final int solved;
+  final NumberDifficulty? numberDifficulty;
 
   @override
   Widget build(BuildContext context) {
@@ -290,7 +355,8 @@ class _LevelCard extends StatelessWidget {
     final accent = Color.lerp(scheme.primary, scheme.error, heat)!;
     return Card(
       child: InkWell(
-        onTap: () => context.go(Routes.game(level)),
+        onTap: () =>
+            context.go(Routes.game(level, numberDifficulty: numberDifficulty)),
         child: Padding(
           padding: const EdgeInsets.all(16),
           child: Column(
@@ -381,7 +447,9 @@ class _LevelCard extends StatelessWidget {
                     ),
                   ),
                   FilledButton.icon(
-                    onPressed: () => context.go(Routes.game(level)),
+                    onPressed: () => context.go(
+                      Routes.game(level, numberDifficulty: numberDifficulty),
+                    ),
                     style: FilledButton.styleFrom(backgroundColor: accent),
                     icon: const Icon(Icons.gps_fixed_rounded),
                     label: Text(l.startLevel),

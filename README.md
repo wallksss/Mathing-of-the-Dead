@@ -37,6 +37,25 @@ Prof. Walter Carnielli (os direitos do jogo original são dele).
 
 ## Níveis
 
+O jogo tem **duas classificações independentes**:
+
+1. **Nível de ferramentas** — escolhe quais operadores estão no cinto de munição
+   (tabela abaixo).
+2. **Dificuldade do número** — vem da complexidade da placa no arquivo do
+   professor (`allSolutions-9676-rank.txt`, em *Emplake-data* no AVA):
+
+   | Complexidade | Dificuldade do número |
+   |---|---|
+   | 1–6 | Fácil |
+   | 7–11 | Intermediário |
+   | 12–15 | Difícil |
+   | 16–17 | Muito difícil |
+   | fora do arquivo | Dificílimo |
+
+Na página inicial você escolhe a dificuldade do número (ou "Qualquer") e depois
+o nível de ferramentas; a placa sorteada mostra a sua dificuldade do número
+acima do tabuleiro. A tabela é gerada por `tool/gen_number_complexity.py`.
+
 | Nível | Operadores | Divisão não inteira |
 |---|---|---|
 | Fácil | `+ - × ÷ ( ) √ ∛ ! ** \|x\| ⌊x⌋ ⌈x⌉` | permitida (`5/2 = 2.5`) |

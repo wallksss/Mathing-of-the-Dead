@@ -1,5 +1,10 @@
 {
   "@@locale": "ta",
+  "numberDifficultyTitle": "எண் கடினத்தன்மை",
+  "numberDifficultyAny": "எதுவும்",
+  "numberDifficultyVeryHard": "மிகக் கடினம்",
+  "numberDifficultyBrutal": "மிகவும் கடினம்",
+  "noPlatesForDifficulty": "இந்த கருவி நிலையில் இந்த எண் கடினத்தன்மையுடன் தீர்க்கப்படாத பலகை இல்லை. வேறு கலவையைத் தேர்ந்தெடுக்கவும்.",
   "appTitle": "Mathing of the Dead",
   "tagline": "ஒவ்வொரு ஜாம்பியும் உங்களை அடைவதற்கு முன் அதன் எண் பலகையைச் சரியான சமன்பாடாக மாற்றுங்கள்.",
   "developedBy": "உருவாக்கியவர்கள்",

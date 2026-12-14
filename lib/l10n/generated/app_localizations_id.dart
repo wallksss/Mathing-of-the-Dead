@@ -10,6 +10,22 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get numberDifficultyTitle => 'Tingkat kesulitan angka';
+
+  @override
+  String get numberDifficultyAny => 'Semua';
+
+  @override
+  String get numberDifficultyVeryHard => 'Sangat sulit';
+
+  @override
+  String get numberDifficultyBrutal => 'Sangat sulit sekali';
+
+  @override
+  String get noPlatesForDifficulty =>
+      'Tidak ada pelat belum selesai dengan kesulitan angka ini pada tingkat alat ini. Pilih kombinasi lain.';
+
+  @override
   String get appTitle => 'Mathing of the Dead';
 
   @override

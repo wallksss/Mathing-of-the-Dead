@@ -11,6 +11,7 @@ import '../data/user_repository.dart';
 import '../settings/app_settings.dart';
 import 'engine/ast.dart';
 import 'engine/difficulty.dart';
+import 'engine/number_difficulty.dart';
 import 'engine/parser.dart';
 import 'engine/tokens.dart';
 import 'engine/unsolvable_plates.dart';
@@ -66,11 +67,16 @@ class GameState {
     this.error,
     this.gameOver = false,
     this.allSolved = false,
+    this.filterEmpty = false,
     this.event,
     this.initialProgress = 0,
+    this.numberDifficulty,
   });
 
   final Difficulty level;
+
+  /// Optional filter of the number difficulty (complexity of the plate).
+  final NumberDifficulty? numberDifficulty;
 
   /// The four digits, e.g. "0427".
   final String plate;
@@ -91,6 +97,9 @@ class GameState {
   final MathError? error;
   final bool gameOver;
   final bool allSolved;
+
+  /// No solvable plate of the level matches the chosen number difficulty.
+  final bool filterEmpty;
   final GameEvent? event;
 
   /// Zombie progress restored from a saved game (0..1).
@@ -114,8 +123,10 @@ class GameState {
     bool clearError = false,
     bool? gameOver,
     bool? allSolved,
+    bool? filterEmpty,
     GameEvent? event,
     double? initialProgress,
+    NumberDifficulty? numberDifficulty,
   }) => GameState(
     level: level,
     plate: plate ?? this.plate,
@@ -130,8 +141,10 @@ class GameState {
     error: clearError ? null : (error ?? this.error),
     gameOver: gameOver ?? this.gameOver,
     allSolved: allSolved ?? this.allSolved,
+    filterEmpty: filterEmpty ?? this.filterEmpty,
     event: event ?? this.event,
     initialProgress: initialProgress ?? this.initialProgress,
+    numberDifficulty: numberDifficulty ?? this.numberDifficulty,
   );
 }
 
@@ -150,11 +163,17 @@ class GameController extends Notifier<GameState?> {
 
   // ---------------------------------------------------------------- setup
 
-  /// Starts (or resumes, if a game was saved) a game at [level].
-  void start(Difficulty level, Set<String> solved, String? uid) {
+  /// Starts (or resumes, if a game was saved) a game at [level], optionally
+  /// filtering plates by the chosen [numberDifficulty].
+  void start(
+    Difficulty level,
+    Set<String> solved,
+    String? uid, {
+    NumberDifficulty? numberDifficulty,
+  }) {
     _solved = {...solved};
     _uid = uid;
-    final restored = _restore(level);
+    final restored = _restore(level, numberDifficulty);
     if (restored != null &&
         !_solved.contains(restored.plate) &&
         !unsolvablePlates(level).contains(restored.plate)) {
@@ -162,29 +181,59 @@ class GameController extends Notifier<GameState?> {
       _progress = restored.initialProgress;
       return;
     }
-    state = _fresh(level);
+    state = _fresh(level, numberDifficulty: numberDifficulty);
   }
 
-  GameState _fresh(Difficulty level, {int serial = 0}) {
-    final plate = _pickPlate(level);
+  GameState _fresh(
+    Difficulty level, {
+    int serial = 0,
+    NumberDifficulty? numberDifficulty,
+  }) {
+    final plate = _pickPlate(level, numberDifficulty: numberDifficulty);
+    final filterEmpty =
+        plate == null &&
+        numberDifficulty != null &&
+        !_hasPool(level, numberDifficulty);
     return GameState(
       level: level,
       plate: plate ?? '0000',
       tokens: plate == null ? const [] : _initialTokens(plate),
       cursor: 0,
       plateSerial: serial,
-      allSolved: plate == null,
+      allSolved: plate == null && !filterEmpty,
+      filterEmpty: filterEmpty,
+      numberDifficulty: numberDifficulty,
     );
+  }
+
+  bool _matchesDifficulty(String plate, NumberDifficulty? numberDifficulty) =>
+      numberDifficulty == null ||
+      numberDifficultyOfPlate(plate) == numberDifficulty;
+
+  bool _hasPool(Difficulty level, NumberDifficulty? numberDifficulty) {
+    final impossible = unsolvablePlates(level);
+    for (var i = 0; i < 10000; i++) {
+      final code = _code(i);
+      if (impossible.contains(code)) continue;
+      if (_matchesDifficulty(code, numberDifficulty)) return true;
+    }
+    return false;
   }
 
   /// A random plate the player has not solved yet and that has a solution
   /// at [level] (impossible plates are never dealt). Null when every
-  /// solvable plate of the level is solved.
-  String? _pickPlate(Difficulty level, {String? exclude}) {
+  /// solvable plate of the level (and number difficulty) is solved.
+  String? _pickPlate(
+    Difficulty level, {
+    String? exclude,
+    NumberDifficulty? numberDifficulty,
+  }) {
     final impossible = unsolvablePlates(level);
     final candidates = [
       for (var i = 0; i < 10000; i++)
-        if (!impossible.contains(_code(i)) && !_solved.contains(_code(i)))
+        if (!impossible.contains(_code(i)) &&
+            !_solved.contains(_code(i)) &&
+            _matchesDifficulty(_code(i), numberDifficulty))
           _code(i),
     ];
     if (candidates.isEmpty) return null;
@@ -448,7 +497,11 @@ class GameController extends Notifier<GameState?> {
     _solved.add(s.plate);
     final streak = s.streak + 1;
     _persistSolve(record, streak);
-    final next = _pickPlate(s.level, exclude: s.plate);
+    final next = _pickPlate(
+      s.level,
+      exclude: s.plate,
+      numberDifficulty: s.numberDifficulty,
+    );
     state = s.copyWith(
       plate: next ?? s.plate,
       tokens: next == null ? const [] : _initialTokens(next),
@@ -553,7 +606,11 @@ class GameController extends Notifier<GameState?> {
     double progress = 0,
   }) {
     final s = _s;
-    final next = _pickPlate(s.level, exclude: s.plate);
+    final next = _pickPlate(
+      s.level,
+      exclude: s.plate,
+      numberDifficulty: s.numberDifficulty,
+    );
     state = s.copyWith(
       plate: next ?? s.plate,
       tokens: next == null ? const [] : _initialTokens(next),
@@ -572,7 +629,11 @@ class GameController extends Notifier<GameState?> {
 
   void restart() {
     if (state == null) return;
-    state = _fresh(_s.level, serial: _s.plateSerial + 1);
+    state = _fresh(
+      _s.level,
+      serial: _s.plateSerial + 1,
+      numberDifficulty: _s.numberDifficulty,
+    );
     _progress = 0;
     _save();
   }
@@ -608,6 +669,8 @@ class GameController extends Notifier<GameState?> {
         'usedHint': s.usedHint,
         'progress': _progress,
         'serial': s.plateSerial,
+        if (s.numberDifficulty != null)
+          'numberDifficulty': s.numberDifficulty!.name,
       }),
     );
   }
@@ -620,13 +683,17 @@ class GameController extends Notifier<GameState?> {
         .remove(PrefKeys.game(_uid ?? '', s.level.name));
   }
 
-  GameState? _restore(Difficulty level) {
+  GameState? _restore(Difficulty level, NumberDifficulty? numberDifficulty) {
     final raw = ref
         .read(sharedPreferencesProvider)
         .getString(PrefKeys.game(_uid ?? '', level.name));
     if (raw == null) return null;
     try {
       final m = jsonDecode(raw) as Map<String, dynamic>;
+      final savedDifficulty = numberDifficultyFromName(
+        m['numberDifficulty'] as String?,
+      );
+      if (savedDifficulty != numberDifficulty) return null;
       final plate = m['plate'] as String;
       final tokens = <Token>[
         for (final raw in (m['tokens'] as List).cast<String>())
@@ -648,6 +715,7 @@ class GameController extends Notifier<GameState?> {
         solvedThisRun: m['solvedThisRun'] as int? ?? 0,
         usedHint: m['usedHint'] as bool? ?? false,
         initialProgress: (m['progress'] as num? ?? 0).toDouble().clamp(0, 0.95),
+        numberDifficulty: numberDifficulty,
       );
     } catch (_) {
       return null;

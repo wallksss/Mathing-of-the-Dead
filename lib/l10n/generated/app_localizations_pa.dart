@@ -10,6 +10,22 @@ class AppLocalizationsPa extends AppLocalizations {
   AppLocalizationsPa([String locale = 'pa']) : super(locale);
 
   @override
+  String get numberDifficultyTitle => 'ਨੰਬਰ ਦੀ ਕਠਿਨਾਈ';
+
+  @override
+  String get numberDifficultyAny => 'ਕੋਈ ਵੀ';
+
+  @override
+  String get numberDifficultyVeryHard => 'ਬਹੁਤ ਔਖਾ';
+
+  @override
+  String get numberDifficultyBrutal => 'ਅਤਿ ਔਖਾ';
+
+  @override
+  String get noPlatesForDifficulty =>
+      'ਇਸ ਟੂਲ ਪੱਧਰ ’ਤੇ ਇਸ ਨੰਬਰ ਕਠਿਨਾਈ ਵਾਲੀ ਕੋਈ ਅਣਸੁਲਝੀ ਪਲੇਟ ਨਹੀਂ ਹੈ। ਕੋਈ ਹੋਰ ਸੰਜੋਗ ਚੁਣੋ।';
+
+  @override
   String get appTitle => 'Mathing of the Dead';
 
   @override

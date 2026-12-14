@@ -1,5 +1,10 @@
 {
   "@@locale": "de",
+  "numberDifficultyTitle": "Zahlenschwierigkeit",
+  "numberDifficultyAny": "Alle",
+  "numberDifficultyVeryHard": "Sehr schwer",
+  "numberDifficultyBrutal": "Extrem schwer",
+  "noPlatesForDifficulty": "Keine ungelöste Plakette mit dieser Zahlenschwierigkeit auf diesem Werkzeug-Niveau. Wählen Sie eine andere Kombination.",
   "appTitle": "Mathing of the Dead",
   "tagline": "Verwandle das Kennzeichen jedes Zombies in eine wahre Gleichung, bevor er dich erreicht.",
   "developedBy": "Entwickelt von",

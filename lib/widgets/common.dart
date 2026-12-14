@@ -6,6 +6,7 @@ import 'package:loading_animation_widget/loading_animation_widget.dart';
 
 import '../game/engine/ast.dart';
 import '../game/engine/difficulty.dart';
+import '../game/engine/number_difficulty.dart';
 import '../l10n/generated/app_localizations.dart';
 import '../settings/app_settings.dart';
 
@@ -306,6 +307,16 @@ IconData levelIcon(Difficulty d) => switch (d) {
   Difficulty.advanced => Icons.whatshot_rounded,
   Difficulty.hard => Icons.dangerous_rounded,
 };
+
+/// Localized number-difficulty (complexity) name.
+String numberDifficultyName(AppLocalizations l, NumberDifficulty d) =>
+    switch (d) {
+      NumberDifficulty.easy => l.levelEasy,
+      NumberDifficulty.intermediate => l.levelIntermediate,
+      NumberDifficulty.hard => l.levelHard,
+      NumberDifficulty.veryHard => l.numberDifficultyVeryHard,
+      NumberDifficulty.brutal => l.numberDifficultyBrutal,
+    };
 
 /// Localized message for an engine error.
 String mathErrorMessage(AppLocalizations l, MathError e) => switch (e.code) {

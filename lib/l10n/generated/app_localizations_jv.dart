@@ -10,6 +10,22 @@ class AppLocalizationsJv extends AppLocalizations {
   AppLocalizationsJv([String locale = 'jv']) : super(locale);
 
   @override
+  String get numberDifficultyTitle => 'Tingkat kangelan angka';
+
+  @override
+  String get numberDifficultyAny => 'Kabeh';
+
+  @override
+  String get numberDifficultyVeryHard => 'Angel banget';
+
+  @override
+  String get numberDifficultyBrutal => 'Bangeet!';
+
+  @override
+  String get noPlatesForDifficulty =>
+      'Ora ana piring sing durung rampung kanthi kangelan angka iki ing tingkat alat iki. Pilih kombinasi liyane.';
+
+  @override
   String get appTitle => 'Mathing of the Dead';
 
   @override

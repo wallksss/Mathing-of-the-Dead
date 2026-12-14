@@ -10,6 +10,21 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get numberDifficultyTitle => '数字难度';
+
+  @override
+  String get numberDifficultyAny => '任意';
+
+  @override
+  String get numberDifficultyVeryHard => '非常难';
+
+  @override
+  String get numberDifficultyBrutal => '极难';
+
+  @override
+  String get noPlatesForDifficulty => '此工具级别没有该数字难度的未解车牌。请选择其他组合。';
+
+  @override
   String get appTitle => 'Mathing of the Dead';
 
   @override

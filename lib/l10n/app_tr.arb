@@ -1,5 +1,10 @@
 {
   "@@locale": "tr",
+  "numberDifficultyTitle": "Sayı zorluğu",
+  "numberDifficultyAny": "Herhangi",
+  "numberDifficultyVeryHard": "Çok zor",
+  "numberDifficultyBrutal": "Aşırı zor",
+  "noPlatesForDifficulty": "Bu araç seviyesinde bu sayı zorluğuna sahip çözülmemiş plaka yok. Başka bir kombinasyon seçin.",
   "appTitle": "Mathing of the Dead",
   "tagline": "Zombiler sana ulaşmadan önce her birinin plakasını doğru bir denkleme dönüştür.",
   "developedBy": "Geliştiren",

@@ -10,6 +10,22 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get numberDifficultyTitle => '숫자 난이도';
+
+  @override
+  String get numberDifficultyAny => '모두';
+
+  @override
+  String get numberDifficultyVeryHard => '매우 어려움';
+
+  @override
+  String get numberDifficultyBrutal => '극도로 어려움';
+
+  @override
+  String get noPlatesForDifficulty =>
+      '이 도구 레벨에는 이 숫자 난이도의 미해결 플레이트가 없습니다. 다른 조합을 선택하세요.';
+
+  @override
   String get appTitle => 'Mathing of the Dead';
 
   @override

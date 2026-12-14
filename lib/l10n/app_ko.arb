@@ -1,5 +1,10 @@
 {
   "@@locale": "ko",
+  "numberDifficultyTitle": "숫자 난이도",
+  "numberDifficultyAny": "모두",
+  "numberDifficultyVeryHard": "매우 어려움",
+  "numberDifficultyBrutal": "극도로 어려움",
+  "noPlatesForDifficulty": "이 도구 레벨에는 이 숫자 난이도의 미해결 플레이트가 없습니다. 다른 조합을 선택하세요.",
   "appTitle": "Mathing of the Dead",
   "tagline": "좀비가 다가오기 전에 각 좀비의 번호판을 참인 등식으로 바꾸세요.",
   "developedBy": "개발",

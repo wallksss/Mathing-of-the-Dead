@@ -1,5 +1,10 @@
 {
   "@@locale": "zh",
+  "numberDifficultyTitle": "数字难度",
+  "numberDifficultyAny": "任意",
+  "numberDifficultyVeryHard": "非常难",
+  "numberDifficultyBrutal": "极难",
+  "noPlatesForDifficulty": "此工具级别没有该数字难度的未解车牌。请选择其他组合。",
   "appTitle": "Mathing of the Dead",
   "tagline": "在僵尸靠近你之前，把它的车牌变成一个成立的等式。",
   "developedBy": "开发团队",

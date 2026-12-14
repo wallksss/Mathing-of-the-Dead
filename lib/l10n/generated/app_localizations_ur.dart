@@ -10,6 +10,22 @@ class AppLocalizationsUr extends AppLocalizations {
   AppLocalizationsUr([String locale = 'ur']) : super(locale);
 
   @override
+  String get numberDifficultyTitle => 'نمبر کی مشکل';
+
+  @override
+  String get numberDifficultyAny => 'کوئی بھی';
+
+  @override
+  String get numberDifficultyVeryHard => 'بہت مشکل';
+
+  @override
+  String get numberDifficultyBrutal => 'انتہائی مشکل';
+
+  @override
+  String get noPlatesForDifficulty =>
+      'اس ٹول سطح پر اس نمبر مشکل کے کوئی حل نہ شدہ پلیٹ نہیں ہیں۔ دوسرا مجموعہ منتخب کریں۔';
+
+  @override
   String get appTitle => 'Mathing of the Dead';
 
   @override

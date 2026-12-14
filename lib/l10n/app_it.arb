@@ -1,5 +1,10 @@
 {
   "@@locale": "it",
+  "numberDifficultyTitle": "Difficoltà del numero",
+  "numberDifficultyAny": "Qualsiasi",
+  "numberDifficultyVeryHard": "Molto difficile",
+  "numberDifficultyBrutal": "Estremamente difficile",
+  "noPlatesForDifficulty": "Nessuna targa non risolta con questa difficoltà del numero a questo livello di strumenti. Scegli un’altra combinazione.",
   "appTitle": "Mathing of the Dead",
   "tagline": "Trasforma la targa di ogni zombi in un’uguaglianza vera prima che ti raggiunga.",
   "developedBy": "Sviluppato da",

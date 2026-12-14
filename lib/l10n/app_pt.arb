@@ -1,5 +1,10 @@
 {
   "@@locale": "pt",
+  "numberDifficultyTitle": "Dificuldade do número",
+  "numberDifficultyAny": "Qualquer",
+  "numberDifficultyVeryHard": "Muito difícil",
+  "numberDifficultyBrutal": "Dificílimo",
+  "noPlatesForDifficulty": "Nenhuma placa não resolvida com esta dificuldade de número neste nível de ferramentas. Escolha outra combinação.",
   "appTitle": "Mathing of the Dead",
   "tagline": "Transforme a placa de cada zumbi em uma igualdade verdadeira antes que ele chegue até você.",
   "developedBy": "Desenvolvido por",

@@ -1,5 +1,10 @@
 {
   "@@locale": "ml",
+  "numberDifficultyTitle": "സംഖ്യയുടെ കഠിനത",
+  "numberDifficultyAny": "ഏതും",
+  "numberDifficultyVeryHard": "വളരെ കഠിനം",
+  "numberDifficultyBrutal": "അതീവ കഠിനം",
+  "noPlatesForDifficulty": "ഈ ഉപകരണ നിലയിൽ ഈ സംഖ്യാ കഠിനതയുള്ള പരിഹരിക്കാത്ത പ്ലേറ്റുകളില്ല. മറ്റൊരു സംയോജനം തിരഞ്ഞെടുക്കുക.",
   "appTitle": "Mathing of the Dead",
   "tagline": "ഓരോ സോംബിയും നിങ്ങളുടെ അടുത്തെത്തുന്നതിനു മുൻപ് അതിന്റെ നമ്പർ പ്ലേറ്റ് ഒരു ശരിയായ സമവാക്യമാക്കുക.",
   "developedBy": "വികസിപ്പിച്ചത്",

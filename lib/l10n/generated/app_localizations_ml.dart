@@ -10,6 +10,22 @@ class AppLocalizationsMl extends AppLocalizations {
   AppLocalizationsMl([String locale = 'ml']) : super(locale);
 
   @override
+  String get numberDifficultyTitle => 'സംഖ്യയുടെ കഠിനത';
+
+  @override
+  String get numberDifficultyAny => 'ഏതും';
+
+  @override
+  String get numberDifficultyVeryHard => 'വളരെ കഠിനം';
+
+  @override
+  String get numberDifficultyBrutal => 'അതീവ കഠിനം';
+
+  @override
+  String get noPlatesForDifficulty =>
+      'ഈ ഉപകരണ നിലയിൽ ഈ സംഖ്യാ കഠിനതയുള്ള പരിഹരിക്കാത്ത പ്ലേറ്റുകളില്ല. മറ്റൊരു സംയോജനം തിരഞ്ഞെടുക്കുക.';
+
+  @override
   String get appTitle => 'Mathing of the Dead';
 
   @override

@@ -1,5 +1,10 @@
 {
   "@@locale": "hi",
+  "numberDifficultyTitle": "संख्या कठिनाई",
+  "numberDifficultyAny": "कोई भी",
+  "numberDifficultyVeryHard": "बहुत कठिन",
+  "numberDifficultyBrutal": "अत्यंत कठिन",
+  "noPlatesForDifficulty": "इस टूल स्तर पर इस संख्या कठिनाई वाली कोई अनसुलझी प्लेट नहीं है। दूसरा संयोजन चुनें।",
   "appTitle": "Mathing of the Dead",
   "tagline": "इससे पहले कि ज़ॉम्बी आप तक पहुंचे, उसकी नंबर प्लेट को एक सही समीकरण में बदल दें।",
   "developedBy": "निर्माता",

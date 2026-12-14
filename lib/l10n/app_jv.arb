@@ -1,5 +1,10 @@
 {
   "@@locale": "jv",
+  "numberDifficultyTitle": "Tingkat kangelan angka",
+  "numberDifficultyAny": "Kabeh",
+  "numberDifficultyVeryHard": "Angel banget",
+  "numberDifficultyBrutal": "Bangeet!",
+  "noPlatesForDifficulty": "Ora ana piring sing durung rampung kanthi kangelan angka iki ing tingkat alat iki. Pilih kombinasi liyane.",
   "appTitle": "Mathing of the Dead",
   "tagline": "Ubah plat nomer saben zombi dadi persamaan sing bener sadurunge zombine nyedhak.",
   "developedBy": "Dikembangake dening",

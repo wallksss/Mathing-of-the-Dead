@@ -10,6 +10,22 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get numberDifficultyTitle => 'संख्या कठिनाई';
+
+  @override
+  String get numberDifficultyAny => 'कोई भी';
+
+  @override
+  String get numberDifficultyVeryHard => 'बहुत कठिन';
+
+  @override
+  String get numberDifficultyBrutal => 'अत्यंत कठिन';
+
+  @override
+  String get noPlatesForDifficulty =>
+      'इस टूल स्तर पर इस संख्या कठिनाई वाली कोई अनसुलझी प्लेट नहीं है। दूसरा संयोजन चुनें।';
+
+  @override
   String get appTitle => 'Mathing of the Dead';
 
   @override

@@ -1,5 +1,10 @@
 {
   "@@locale": "id",
+  "numberDifficultyTitle": "Tingkat kesulitan angka",
+  "numberDifficultyAny": "Semua",
+  "numberDifficultyVeryHard": "Sangat sulit",
+  "numberDifficultyBrutal": "Sangat sulit sekali",
+  "noPlatesForDifficulty": "Tidak ada pelat belum selesai dengan kesulitan angka ini pada tingkat alat ini. Pilih kombinasi lain.",
   "appTitle": "Mathing of the Dead",
   "tagline": "Ubah pelat nomor setiap zombi menjadi persamaan yang benar sebelum ia mencapaimu.",
   "developedBy": "Dikembangkan oleh",
