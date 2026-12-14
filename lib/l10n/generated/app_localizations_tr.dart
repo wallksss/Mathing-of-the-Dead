@@ -10,6 +10,22 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get numberDifficultyTitle => 'Sayı zorluğu';
+
+  @override
+  String get numberDifficultyAny => 'Herhangi';
+
+  @override
+  String get numberDifficultyVeryHard => 'Çok zor';
+
+  @override
+  String get numberDifficultyBrutal => 'Aşırı zor';
+
+  @override
+  String get noPlatesForDifficulty =>
+      'Bu araç seviyesinde bu sayı zorluğuna sahip çözülmemiş plaka yok. Başka bir kombinasyon seçin.';
+
+  @override
   String get appTitle => 'Mathing of the Dead';
 
   @override

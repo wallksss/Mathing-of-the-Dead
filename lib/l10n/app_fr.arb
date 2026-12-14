@@ -1,5 +1,10 @@
 {
   "@@locale": "fr",
+  "numberDifficultyTitle": "Difficulté du nombre",
+  "numberDifficultyAny": "Toute",
+  "numberDifficultyVeryHard": "Très difficile",
+  "numberDifficultyBrutal": "Extrêmement difficile",
+  "noPlatesForDifficulty": "Aucune plaque non résolue avec cette difficulté de nombre à ce niveau d’outils. Choisissez une autre combinaison.",
   "appTitle": "Mathing of the Dead",
   "tagline": "Transformez la plaque de chaque zombie en une égalité vraie avant qu’il ne vous atteigne.",
   "developedBy": "Développé par",

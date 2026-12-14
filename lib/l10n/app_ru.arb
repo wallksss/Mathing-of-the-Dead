@@ -1,5 +1,10 @@
 {
   "@@locale": "ru",
+  "numberDifficultyTitle": "Сложность числа",
+  "numberDifficultyAny": "Любая",
+  "numberDifficultyVeryHard": "Очень сложная",
+  "numberDifficultyBrutal": "Предельно сложная",
+  "noPlatesForDifficulty": "Нет нерешённых пластин с такой сложностью числа на этом уровне инструментов. Выберите другую комбинацию.",
   "appTitle": "Mathing of the Dead",
   "tagline": "Превратите номерной знак каждого зомби в верное равенство, пока он не добрался до вас.",
   "developedBy": "Разработчики",

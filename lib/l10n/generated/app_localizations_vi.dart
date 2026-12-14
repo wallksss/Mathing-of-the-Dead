@@ -10,6 +10,22 @@ class AppLocalizationsVi extends AppLocalizations {
   AppLocalizationsVi([String locale = 'vi']) : super(locale);
 
   @override
+  String get numberDifficultyTitle => 'Độ khó của số';
+
+  @override
+  String get numberDifficultyAny => 'Bất kỳ';
+
+  @override
+  String get numberDifficultyVeryHard => 'Rất khó';
+
+  @override
+  String get numberDifficultyBrutal => 'Cực khó';
+
+  @override
+  String get noPlatesForDifficulty =>
+      'Không có biển số chưa giải nào với độ khó số này ở cấp công cụ này. Hãy chọn tổ hợp khác.';
+
+  @override
   String get appTitle => 'Mathing of the Dead';
 
   @override

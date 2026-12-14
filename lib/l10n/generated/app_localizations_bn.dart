@@ -10,6 +10,22 @@ class AppLocalizationsBn extends AppLocalizations {
   AppLocalizationsBn([String locale = 'bn']) : super(locale);
 
   @override
+  String get numberDifficultyTitle => 'সংখ্যার কঠিনতা';
+
+  @override
+  String get numberDifficultyAny => 'যেকোনো';
+
+  @override
+  String get numberDifficultyVeryHard => 'খুব কঠিন';
+
+  @override
+  String get numberDifficultyBrutal => 'অত্যন্ত কঠিন';
+
+  @override
+  String get noPlatesForDifficulty =>
+      'এই টুল স্তরে এই সংখ্যা কঠিনতার কোনো অসমাধান প্লেট নেই। অন্য সমন্বয় বেছে নিন।';
+
+  @override
   String get appTitle => 'Mathing of the Dead';
 
   @override

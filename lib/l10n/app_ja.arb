@@ -1,5 +1,10 @@
 {
   "@@locale": "ja",
+  "numberDifficultyTitle": "数字の難易度",
+  "numberDifficultyAny": "すべて",
+  "numberDifficultyVeryHard": "とても難しい",
+  "numberDifficultyBrutal": "極めて難しい",
+  "noPlatesForDifficulty": "このツールレベルには、この数字難易度の未解決のプレートはありません。別の組み合わせを選んでください。",
   "appTitle": "Mathing of the Dead",
   "tagline": "ゾンビが迫る前に、ナンバープレートを正しい等式に変えよう。",
   "developedBy": "開発",

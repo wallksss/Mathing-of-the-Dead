@@ -1,5 +1,10 @@
 {
   "@@locale": "pl",
+  "numberDifficultyTitle": "Trudność liczby",
+  "numberDifficultyAny": "Dowolna",
+  "numberDifficultyVeryHard": "Bardzo trudna",
+  "numberDifficultyBrutal": "Ekstremalnie trudna",
+  "noPlatesForDifficulty": "Brak nierozwiązanych tablic o tej trudności liczby na tym poziomie narzędzi. Wybierz inną kombinację.",
   "appTitle": "Mathing of the Dead",
   "tagline": "Zamień tablicę każdego zombie w prawdziwe równanie, zanim do ciebie dotrze.",
   "developedBy": "Opracowane przez",

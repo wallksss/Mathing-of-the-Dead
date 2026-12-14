@@ -10,6 +10,22 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get numberDifficultyTitle => 'Сложность числа';
+
+  @override
+  String get numberDifficultyAny => 'Любая';
+
+  @override
+  String get numberDifficultyVeryHard => 'Очень сложная';
+
+  @override
+  String get numberDifficultyBrutal => 'Предельно сложная';
+
+  @override
+  String get noPlatesForDifficulty =>
+      'Нет нерешённых пластин с такой сложностью числа на этом уровне инструментов. Выберите другую комбинацию.';
+
+  @override
   String get appTitle => 'Mathing of the Dead';
 
   @override

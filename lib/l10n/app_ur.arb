@@ -1,5 +1,10 @@
 {
   "@@locale": "ur",
+  "numberDifficultyTitle": "نمبر کی مشکل",
+  "numberDifficultyAny": "کوئی بھی",
+  "numberDifficultyVeryHard": "بہت مشکل",
+  "numberDifficultyBrutal": "انتہائی مشکل",
+  "noPlatesForDifficulty": "اس ٹول سطح پر اس نمبر مشکل کے کوئی حل نہ شدہ پلیٹ نہیں ہیں۔ دوسرا مجموعہ منتخب کریں۔",
   "appTitle": "Mathing of the Dead",
   "tagline": "ہر زومبی کے آپ تک پہنچنے سے پہلے اس کی نمبر پلیٹ کو ایک درست مساوات میں تبدیل کریں۔",
   "developedBy": "تیار کردہ",

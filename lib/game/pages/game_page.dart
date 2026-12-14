@@ -15,6 +15,7 @@ import '../../routing/router.dart';
 import '../../settings/app_settings.dart';
 import '../../widgets/common.dart';
 import '../engine/difficulty.dart';
+import '../engine/number_difficulty.dart';
 import '../engine/solver.dart';
 import '../engine/tokens.dart';
 import '../game_controller.dart';
@@ -36,9 +37,12 @@ Future<String?> solveInBackground(String plate, Difficulty level) async {
 /// Loads the plates already solved at [level] (Firestore, via FutureBuilder)
 /// and then starts the game.
 class GamePage extends ConsumerStatefulWidget {
-  const GamePage({super.key, required this.level});
+  const GamePage({super.key, required this.level, this.numberDifficulty});
 
   final Difficulty level;
+
+  /// Optional filter of the number difficulty (complexity of the plate).
+  final NumberDifficulty? numberDifficulty;
 
   @override
   ConsumerState<GamePage> createState() => _GamePageState();
@@ -62,7 +66,12 @@ class _GamePageState extends ConsumerState<GamePage> {
     if (!mounted) return solved;
     ref
         .read(gameControllerProvider.notifier)
-        .start(widget.level, solved, user?.uid);
+        .start(
+          widget.level,
+          solved,
+          user?.uid,
+          numberDifficulty: widget.numberDifficulty,
+        );
     return solved;
   }
 
@@ -84,7 +93,8 @@ class _GamePageState extends ConsumerState<GamePage> {
             }
             if (snapshot.connectionState != ConnectionState.done ||
                 game == null ||
-                game.level != widget.level) {
+                game.level != widget.level ||
+                game.numberDifficulty != widget.numberDifficulty) {
               return GraveLoader(message: l.loadingGraveyard, size: 72);
             }
             return const _GameView();
@@ -175,7 +185,7 @@ class _GameViewState extends ConsumerState<_GameView> {
   // ------------------------------------------------------------ actions
 
   void _fire() {
-    if (_s.gameOver || _s.allSolved) return;
+    if (_s.gameOver || _s.allSolved || _s.filterEmpty) return;
     final flights = _captureFlights(_ops);
     final result = _c.fire();
     if (result.isCorrect) _launch(flights);
@@ -389,7 +399,7 @@ class _GameViewState extends ConsumerState<_GameView> {
     final scene = _Scene(
       state: s,
       walk: walk,
-      paused: _dialogOpen || s.gameOver || s.allSolved,
+      paused: _dialogOpen || s.gameOver || s.allSolved || s.filterEmpty,
       deathSerial: _deathSerial,
       biteSerial: _biteSerial,
       banner: _banner,
@@ -767,7 +777,7 @@ class _Scene extends StatelessWidget {
               ),
             ),
           ),
-          if (state.gameOver || state.allSolved)
+          if (state.gameOver || state.allSolved || state.filterEmpty)
             Container(
               color: Colors.black.withValues(alpha: 0.6),
               padding: const EdgeInsets.all(16),
@@ -780,7 +790,9 @@ class _Scene extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
-                            state.allSolved
+                            state.filterEmpty
+                                ? Icons.filter_alt_off_rounded
+                                : state.allSolved
                                 ? Icons.emoji_events_rounded
                                 : Icons.sentiment_very_dissatisfied_rounded,
                             size: 48,
@@ -788,13 +800,19 @@ class _Scene extends StatelessWidget {
                           ),
                           const SizedBox(height: 8),
                           Text(
-                            state.allSolved ? l.allSolved : l.gameOver,
+                            state.filterEmpty
+                                ? l.noPlatesForDifficulty
+                                : state.allSolved
+                                ? l.allSolved
+                                : l.gameOver,
                             textAlign: TextAlign.center,
                             style: Theme.of(context).textTheme.headlineSmall,
                           ),
-                          const SizedBox(height: 8),
-                          Text(l.finalScore(state.score)),
-                          Text(l.platesThisRun(state.solvedThisRun)),
+                          if (!state.filterEmpty) ...[
+                            const SizedBox(height: 8),
+                            Text(l.finalScore(state.score)),
+                            Text(l.platesThisRun(state.solvedThisRun)),
+                          ],
                           const SizedBox(height: 16),
                           Wrap(
                             spacing: 8,
@@ -874,19 +892,55 @@ class _Controls extends StatelessWidget {
     final l = AppLocalizations.of(context);
     final scheme = Theme.of(context).colorScheme;
     final theme = Theme.of(context);
-    final blocked = state.gameOver || state.allSolved;
+    final blocked = state.gameOver || state.allSolved || state.filterEmpty;
     final error = state.error;
     final actionButtonStyle = compact
         ? OutlinedButton.styleFrom(visualDensity: VisualDensity.compact)
         : null;
+    final complexity = plateComplexity(state.plate);
+    final numberDifficulty = numberDifficultyOfComplexity(complexity);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          l.yourEquation,
-          style: theme.textTheme.labelLarge?.copyWith(
-            color: scheme.onSurfaceVariant,
-          ),
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                l.yourEquation,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Flexible(
+              child: Tooltip(
+                message: complexity == 0
+                    ? l.numberDifficultyTitle
+                    : '${l.numberDifficultyTitle} · $complexity',
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  decoration: BoxDecoration(
+                    color: scheme.secondaryContainer,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    numberDifficultyName(l, numberDifficulty),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: scheme.onSecondaryContainer,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ),
         SizedBox(height: compact ? 4 : 6),
         PlateEditor(

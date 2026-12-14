@@ -10,6 +10,7 @@ import '../auth/login_page.dart';
 import '../core/prefs.dart';
 import '../data/user_repository.dart';
 import '../game/engine/difficulty.dart';
+import '../game/engine/number_difficulty.dart';
 import '../game/pages/game_page.dart';
 import '../game/pages/level_select_page.dart';
 import '../history/history_page.dart';
@@ -115,15 +116,22 @@ final routerProvider = Provider<GoRouter>((ref) {
                 routes: [
                   GoRoute(
                     path: 'game/:level',
-                    pageBuilder: (context, state) => _page(
-                      state,
-                      GamePage(
-                        key: ValueKey(state.pathParameters['level']),
-                        level: Difficulty.fromName(
-                          state.pathParameters['level'],
+                    pageBuilder: (context, state) {
+                      final level = Difficulty.fromName(
+                        state.pathParameters['level'],
+                      );
+                      final nd = numberDifficultyFromName(
+                        state.uri.queryParameters['nd'],
+                      );
+                      return _page(
+                        state,
+                        GamePage(
+                          key: ValueKey('${level.name}-${nd?.name}'),
+                          level: level,
+                          numberDifficulty: nd,
                         ),
-                      ),
-                    ),
+                      );
+                    },
                   ),
                 ],
               ),

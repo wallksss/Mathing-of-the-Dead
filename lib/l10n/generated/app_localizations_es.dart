@@ -10,6 +10,22 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get numberDifficultyTitle => 'Dificultad del número';
+
+  @override
+  String get numberDifficultyAny => 'Cualquiera';
+
+  @override
+  String get numberDifficultyVeryHard => 'Muy difícil';
+
+  @override
+  String get numberDifficultyBrutal => 'Dificilísimo';
+
+  @override
+  String get noPlatesForDifficulty =>
+      'No hay matrículas sin resolver con esta dificultad de número en este nivel de herramientas. Elige otra combinación.';
+
+  @override
   String get appTitle => 'Mathing of the Dead';
 
   @override

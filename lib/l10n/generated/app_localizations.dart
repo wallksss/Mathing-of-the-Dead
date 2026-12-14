@@ -140,6 +140,36 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @numberDifficultyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Number difficulty'**
+  String get numberDifficultyTitle;
+
+  /// No description provided for @numberDifficultyAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get numberDifficultyAny;
+
+  /// No description provided for @numberDifficultyVeryHard.
+  ///
+  /// In en, this message translates to:
+  /// **'Very hard'**
+  String get numberDifficultyVeryHard;
+
+  /// No description provided for @numberDifficultyBrutal.
+  ///
+  /// In en, this message translates to:
+  /// **'Brutal'**
+  String get numberDifficultyBrutal;
+
+  /// No description provided for @noPlatesForDifficulty.
+  ///
+  /// In en, this message translates to:
+  /// **'No unsolved plate with this number difficulty at this tool level. Pick another combination.'**
+  String get noPlatesForDifficulty;
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:

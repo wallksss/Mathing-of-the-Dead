@@ -10,6 +10,22 @@ class AppLocalizationsFil extends AppLocalizations {
   AppLocalizationsFil([String locale = 'fil']) : super(locale);
 
   @override
+  String get numberDifficultyTitle => 'Hirap ng numero';
+
+  @override
+  String get numberDifficultyAny => 'Alinman';
+
+  @override
+  String get numberDifficultyVeryHard => 'Sobrang hirap';
+
+  @override
+  String get numberDifficultyBrutal => 'Sobrang hirap';
+
+  @override
+  String get noPlatesForDifficulty =>
+      'Walang hindi pa lutas na plaka na may ganitong hirap ng numero sa antas ng kagamitang ito. Pumili ng ibang kombinasyon.';
+
+  @override
   String get appTitle => 'Mathing of the Dead';
 
   @override

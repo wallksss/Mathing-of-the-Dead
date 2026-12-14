@@ -1,5 +1,10 @@
 {
   "@@locale": "fil",
+  "numberDifficultyTitle": "Hirap ng numero",
+  "numberDifficultyAny": "Alinman",
+  "numberDifficultyVeryHard": "Sobrang hirap",
+  "numberDifficultyBrutal": "Sobrang hirap",
+  "noPlatesForDifficulty": "Walang hindi pa lutas na plaka na may ganitong hirap ng numero sa antas ng kagamitang ito. Pumili ng ibang kombinasyon.",
   "appTitle": "Mathing of the Dead",
   "tagline": "Gawing tamang ekwasyon ang plaka ng bawat zombie bago ka nito maabutan.",
   "developedBy": "Binuo nina",

@@ -10,6 +10,22 @@ class AppLocalizationsTa extends AppLocalizations {
   AppLocalizationsTa([String locale = 'ta']) : super(locale);
 
   @override
+  String get numberDifficultyTitle => 'எண் கடினத்தன்மை';
+
+  @override
+  String get numberDifficultyAny => 'எதுவும்';
+
+  @override
+  String get numberDifficultyVeryHard => 'மிகக் கடினம்';
+
+  @override
+  String get numberDifficultyBrutal => 'மிகவும் கடினம்';
+
+  @override
+  String get noPlatesForDifficulty =>
+      'இந்த கருவி நிலையில் இந்த எண் கடினத்தன்மையுடன் தீர்க்கப்படாத பலகை இல்லை. வேறு கலவையைத் தேர்ந்தெடுக்கவும்.';
+
+  @override
   String get appTitle => 'Mathing of the Dead';
 
   @override

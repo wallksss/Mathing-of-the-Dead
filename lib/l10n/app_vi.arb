@@ -1,5 +1,10 @@
 {
   "@@locale": "vi",
+  "numberDifficultyTitle": "Độ khó của số",
+  "numberDifficultyAny": "Bất kỳ",
+  "numberDifficultyVeryHard": "Rất khó",
+  "numberDifficultyBrutal": "Cực khó",
+  "noPlatesForDifficulty": "Không có biển số chưa giải nào với độ khó số này ở cấp công cụ này. Hãy chọn tổ hợp khác.",
   "appTitle": "Mathing of the Dead",
   "tagline": "Biến biển số của mỗi thây ma thành một đẳng thức đúng trước khi nó tiến tới chỗ bạn.",
   "developedBy": "Phát triển bởi",

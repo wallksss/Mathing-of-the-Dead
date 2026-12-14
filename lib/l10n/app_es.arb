@@ -1,5 +1,10 @@
 {
   "@@locale": "es",
+  "numberDifficultyTitle": "Dificultad del número",
+  "numberDifficultyAny": "Cualquiera",
+  "numberDifficultyVeryHard": "Muy difícil",
+  "numberDifficultyBrutal": "Dificilísimo",
+  "noPlatesForDifficulty": "No hay matrículas sin resolver con esta dificultad de número en este nivel de herramientas. Elige otra combinación.",
   "appTitle": "Mathing of the Dead",
   "tagline": "Convierte la matrícula de cada zombi en una igualdad verdadera antes de que te alcance.",
   "developedBy": "Desarrollado por",

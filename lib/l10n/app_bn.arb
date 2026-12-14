@@ -1,5 +1,10 @@
 {
   "@@locale": "bn",
+  "numberDifficultyTitle": "সংখ্যার কঠিনতা",
+  "numberDifficultyAny": "যেকোনো",
+  "numberDifficultyVeryHard": "খুব কঠিন",
+  "numberDifficultyBrutal": "অত্যন্ত কঠিন",
+  "noPlatesForDifficulty": "এই টুল স্তরে এই সংখ্যা কঠিনতার কোনো অসমাধান প্লেট নেই। অন্য সমন্বয় বেছে নিন।",
   "appTitle": "Mathing of the Dead",
   "tagline": "প্রতিটি জোম্বির নম্বর প্লেট তোমার কাছে পৌঁছানোর আগেই সঠিক সমীকরণে পরিণত করো।",
   "developedBy": "উন্নয়নে",

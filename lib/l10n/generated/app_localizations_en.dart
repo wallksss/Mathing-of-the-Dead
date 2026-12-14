@@ -10,6 +10,22 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get numberDifficultyTitle => 'Number difficulty';
+
+  @override
+  String get numberDifficultyAny => 'Any';
+
+  @override
+  String get numberDifficultyVeryHard => 'Very hard';
+
+  @override
+  String get numberDifficultyBrutal => 'Brutal';
+
+  @override
+  String get noPlatesForDifficulty =>
+      'No unsolved plate with this number difficulty at this tool level. Pick another combination.';
+
+  @override
   String get appTitle => 'Mathing of the Dead';
 
   @override

@@ -10,6 +10,22 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get numberDifficultyTitle => 'صعوبة الرقم';
+
+  @override
+  String get numberDifficultyAny => 'أي';
+
+  @override
+  String get numberDifficultyVeryHard => 'صعب جدًا';
+
+  @override
+  String get numberDifficultyBrutal => 'بالغ الصعوبة';
+
+  @override
+  String get noPlatesForDifficulty =>
+      'لا توجد لوحات غير محلولة بهذه الصعوبة على هذا المستوى. اختر تركيبة أخرى.';
+
+  @override
   String get appTitle => 'Mathing of the Dead';
 
   @override
